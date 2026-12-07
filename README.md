@@ -1,52 +1,55 @@
-# EduGame template
+# FLAME: Fundamentals of Learning and Applying Musical Elements
 
-A starting point for an educational game made with [EduGame Kit](https://github.com/togetherings/edugame-kit),
-that you can change and publish **without installing anything**: GitHub checks and builds the game for you.
+**Play it: https://togetherings.github.io/flame/** (once GitHub Pages is turned on)
 
-The same game works in Kolibri (through Kolibri Studio), Moodle and other learning systems, RACHEL, Sugarizer and
-Kiwix, and on its own web page. This starter is a **Saved Game**: it keeps each learner's progress (a level to
-reach). For a game that keeps scores too, see [making games](https://github.com/togetherings/edugame-kit/blob/main/docs/MAKING_GAMES.md).
+A game for learning to read music: the staff and clefs, note names, and rhythms, and then playing what you read
+on a piano, on the screen or on your computer keyboard. It's for anyone learning an instrument, on their own or
+with a teacher.
 
-## Start
+FLAME works in Kolibri (through Kolibri Studio), Moodle and other learning systems, RACHEL, Sugarizer, and Kiwix,
+and on its own web page. It's made with [EduGame Kit](https://github.com/togetherings/edugame-kit). English and
+French.
 
-1. Click **Use this template** > **Create a new repository** at the top of this page. Make it public if you want a free
-   GitHub Pages site.
-2. In your new repository, open **Settings > Pages**, and under **Build and deployment** set **Source** to
-   **GitHub Actions**. Also in **Settings**: under **General > Pull Requests** tick **Automatically delete head
-   branches**, and under **Rules > Rulesets** choose **New ruleset > Import a ruleset** with `protect-main.json`
-   from EduGame Kit's [docs/rulesets](https://github.com/togetherings/edugame-kit/tree/main/docs/rulesets), so
-   changes reach `main` only through pull requests whose checks passed.
-3. Change the game in GitHub's editor (open a file, then the pencil button):
-   - `edugame.json`: change `id` to one of your own, like `org.yourname.my-game`. Never change it once learners
-     have played, or their progress is lost.
-   - `lang/en.json` and `lang/fr.json`: the game's title, description and every word it shows.
-   - `index.html`, `game.js`, `style.css`: the game itself.
+## Lessons so far
 
-Each pull request, and each change to `main`, makes GitHub check the game, build it and play it in a real Kolibri
-(the **Actions** tab). If something is wrong, the run fails and says what. Your game's page appears at
-`https://<your account>.github.io/<repository>/`: put that link at the top of this README, where people look
-for it first.
+1. **The staff:** lines and spaces, and higher or lower.
+2. **Landmark notes:** treble G, middle C, and bass F, named or played on the piano.
+3. **Keep the beat:** tap along with a metronome.
+
+Each lesson keeps your best round, and 80% passes it. [DESIGN.md](DESIGN.md) has the plan for the lessons to come,
+the standards the game uses (ABC notation, MIDI note numbers), and how the computer keyboard plays like a piano.
+
+## Playing the piano on a computer keyboard
+
+The middle row of letters plays the white keys, starting from middle C, and the row above plays the black keys;
+Z and X move an octave (on a French keyboard, the same keys: Q to Ù, Z to P, W and X).
+
+```
+ W E   T Y U   O P
+A S D F G H J K L ; '
+```
 
 ## Get the zips
 
-- **To try a change:** open the **Actions** tab, then the latest **Build** run, and download **game-zips** at the
-  bottom.
-- **For schools:** in **Releases > Draft a new release**, make a tag like `v0.1.0` that matches `version` in
-  `edugame.json`, and publish. The zips are attached to the release a few minutes later.
+- **To try a change:** the **Actions** tab, the latest **Build** run, then **game-zips** at the bottom.
+- **To use it:** download the zips from the latest release. To put the game in Kolibri, upload the zip to a channel
+  in Kolibri Studio as an HTML5 app.
 
-To put the game in Kolibri, upload the zip to a channel in Kolibri Studio as an HTML5 app.
+## Working on it
 
-## Learn more
+Install the kit (`pip install git+https://github.com/togetherings/edugame-kit.git`), then:
 
-- [Making games](https://github.com/togetherings/edugame-kit/blob/main/docs/MAKING_GAMES.md): `edugame.json`, saving and scores
-- [Languages](https://github.com/togetherings/edugame-kit/blob/main/docs/LANGUAGES.md): words, translations, the Options button
-- [The save helper](https://github.com/togetherings/edugame-kit/blob/main/docs/HELPER.md): the calls your game uses
-- [GitHub Pages](https://github.com/togetherings/edugame-kit/blob/main/docs/platforms/GITHUB_PAGES.md): the web page, and counting visits
+```bash
+edugame preview .               # play it as you change it
+edugame check .                 # problems, and missing words
+node tests/unit.js              # the music basics
+python -m tests.e2e_browser     # plays every lesson in Chromium (pip install playwright)
+```
 
-If you'd rather work on your own computer, install the kit (`pip install git+https://github.com/togetherings/edugame-kit.git`)
-and run `edugame preview .` to play the game as you change it.
+GitHub runs these on every pull request, and also plays the game in a real Kolibri and on the Kolibri Games games
+page. [CLAUDE.md](CLAUDE.md) has the rules the code follows.
 
----
+## Licences
 
-*This repository is made by EduGame Kit's `tools/make_template_repo.py`, and kept up to date by its workflow. Change
-the starter in the kit (`edugame/templates/`), not here: changes made here are replaced.*
+FLAME's code and content are under the licence in [LICENSE](LICENSE). It includes
+[abcjs](https://github.com/paulrosen/abcjs) (MIT) to draw music.
