@@ -1,13 +1,13 @@
 # FLAME design
 
-**FLAME: Fundamentals of Learning and Applying Musical Elements** teaches reading standard music notation, for
-anyone learning an instrument, and playing what they read. It isn't ear training: it never asks learners to name
-a pitch they hear.
+**FLAME: Fundamentals of Learning and Applying Musical Elements** teaches beginners to read standard music
+notation: anyone learning an instrument, singing from written music, or playing percussion. It also teaches them to
+play what they read on a piano. It isn't ear training: it never asks learners to name a pitch they hear.
 
-It's a **Scored Game** made with [EduGame Kit](https://github.com/togetherings/edugame-kit). Each lesson is a
-scoreboard of its own, and a total scoreboard counts the lessons passed. A round's score is a percentage
-(questions right, or beats on time). The learner's best round counts (most %, then the fastest), and 80% passes a
-lesson.
+It's a **Scored Game** made with [EduGame Kit](https://github.com/togetherings/edugame-kit). **Each lesson is a
+package of its own**, like LIT's: its own zip and its own Kolibri resource, with its own scoreboard. A round's score is
+a percentage (questions right, or beats on time). The learner's best round counts (most %, then the fastest), and 80%
+passes a lesson.
 
 ## Standards, not formats of our own
 
@@ -71,46 +71,201 @@ from the web.
 - **Judging:** each beat takes the nearest tap within 150 ms that no other beat has taken. Taps left over are
   extra, and each takes a hit away, so tapping all the time scores nothing.
 
+## How a lesson works
+
+Like LIT: first teach one small thing, then practise it, then check it. Each lesson only uses what earlier lessons
+taught.
+
+1. **Learn:** one to three short pages, each teaching one idea. Pages about notes show **a staff above a piano**:
+   tapping a key shows its note on the staff, and tapping a note lights its key, so learners read the staff and learn
+   the piano together.
+2. **Try:** about five practice questions, not scored. A wrong answer gets a hint and another try, and the right
+   note and key light up.
+3. **Check:** ten scored questions, about seven on the new idea and three reviewing earlier lessons in the same
+   path. 80% passes. On a wrong answer, the right note shows on the staff and its key lights, then the round goes on.
+
+**Questions come from a balanced set:** each answer as often as the others, shuffled, and never the same question
+twice in a row. Answers are mostly played **on the piano** (on the screen, or the computer keyboard), so naming a note
+and finding its key become one skill. Name buttons appear only where the lesson is about names.
+
+**Help that steps back:** hints show in Check until the learner knows the lesson (a best of 90%), or as they choose
+in Options (**Help: Until I know it / Always / Never**, the kit's `EduGame.addHelpOption`).
+
+**Reviews** close each unit, like LIT's checkpoints: recommended, not required, with no Learn pages.
+
+**Note names** follow the language: letters (C D E F G A B) in English, do ré mi fa sol la si in French. The lessons
+teach landmarks and stepping, which work in every language. English mnemonics ("Every Good Boy Does Fine", "FACE")
+can be an extra tip on the English pages.
+
+## Paths
+
+Different players need different things. A violinist needs the treble clef, a cellist the bass clef, a drummer only
+rhythm, and a pianist both clefs. So after the shared start, the lessons split into paths that don't depend on each
+other.
+
+```
+Rhythm ─▶ The staff and the keyboard ─┬─▶ Treble clef ─┐
+(everyone;                            └─▶ Bass clef ───┼─▶ Playing ─▶ Sharps and flats ─┬─▶ Sharp keys ─┐
+ percussion may                                        │                               └─▶ Flat keys ──┴─▶ the other
+ stop here)                                            └─▶ Both clefs (optional)                             ladder
+```
+
+- **Rhythm comes first.** It's simpler than pitch, needs nothing else, and is all many percussion players need.
+- **Treble and bass are parallel paths.** Each bass lesson mirrors a treble lesson in purpose and pace, so a learner
+  can take either one without the other. **Treble is the default** for anyone who isn't sure.
+- **Sharp keys and flat keys are two ladders that everyone takes**, one after the other, in either order. Each
+  ladder stays together, so every new key visibly builds on the one before (one more sharp, or one more flat).
+- **Playing units follow the learner's clef.**
+
+### Who takes which path
+
+| Treble clef | Bass clef |
+|---|---|
+| Violin, flute, oboe, clarinet, all saxophones, trumpet, French horn (mostly), recorder | Cello, double bass, bassoon, trombone, euphonium, tuba |
+| Guitar, ukulele, mandolin, and xylophone and glockenspiel | Bass guitar, timpani |
+| Soprano, alto, and tenor voices | Baritone and bass voices |
+| Piano, right hand | Piano, left hand |
+
+- Guitar, tenor voice, double bass, and bass guitar sound an octave lower than written. They read the same notes, so
+  the lessons don't change; a Learn page explains the small 8 under the treble clef in tenor parts.
+- **Tenors who sing from hymnals** also read the bass clef: hymnals print the tenor part on the bass staff.
+- The viola reads the **alto clef**, and the cello, bassoon, and trombone read the **tenor clef** for high passages:
+  an optional unit.
+- Euphonium and baritone parts in British-style brass bands are written in the treble clef.
+
+**Keys by kind of music**, for the Learn pages' examples and for which ladder the menu suggests first:
+
+| Tends to use | Who |
+|---|---|
+| Sharp keys (G, D, A, E) | String instruments (their open strings are G, D, A, E, and C) |
+| Sharp keys (E, A, D, G) | Guitar, bass guitar, ukulele, mandolin; folk, rock, country, and bluegrass |
+| Flat keys (F, B♭, E♭, A♭) | Concert and brass bands, jazz, and most wind and brass music (many of the instruments are pitched in B♭ or E♭); gospel music often too |
+| Both | Piano, choirs, and orchestras. Singing music chooses keys to suit the voices, so singers meet both |
+
+**Transposing instruments:** a trumpet or clarinet in B♭ sounds B♭ when it reads C, and an alto saxophone in E♭ sounds
+E♭. FLAME teaches reading written notes, so the lessons don't change. A Learn page in the keys units explains it, and
+later an option could play the note the instrument actually sounds.
+
+### In Kolibri, on the website, and offline
+
+- **In Kolibri**, each lesson is a resource of its own: it can't open another lesson or see another lesson's results.
+  The paths are the channel's folders ("Start here: rhythm", "The staff and the keyboard", "Treble clef", "Bass clef",
+  "Both clefs", "Playing", "Sharps and flats", "Sharp keys", "Flat keys", and the optional units), and coaches can make
+  lesson plans from them. A lesson's result screen names the next lesson in its path ("Next: Middle C, D, and E"), with
+  no button. The channel's description says which path suits which instrument or voice.
+- The shared lesson **"Which path is yours?"** (a Learn page in The staff and the keyboard) lists instruments and voices
+  and the folder each should take next.
+- **On the website and in the offline all-lessons copy** (the kit's menu, as LIT has), the menu starts with **"What do
+  you play or sing?"**: instruments, voices, "Piano", "Drums and percussion", and "Not sure yet" (treble). The answer
+  highlights a path and suggests which key ladder to take first (sharps for strings and guitar, flats for band
+  instruments, either for piano and voices). It's only a suggestion: every lesson stays open, and the answer can be
+  changed. Results show a **Next lesson** button there.
+- Review lessons stand alone, since in Kolibri they can't know what a learner got wrong in earlier lessons.
+
 ## Lessons
 
-Lessons come in three strands, taken in turns, each lesson using only what earlier ones taught. Built so far: 1, 2,
-and 3.
+Ids are the scoreboards' names: never change one after a release. (0.1.0's lessons `staff`, `landmarks`, and `beat`
+are rebuilt as `staff-1`, `staff-2`, and `rhythm-1`; nothing has been released, so nothing is lost.)
 
-**Reading pitch** (answers: buttons with note names, or the piano)
-1. **The staff** *(built)*: line or space, and which of two notes is higher, on a staff with no clef, so no names
-   yet.
-2. **Landmark notes** *(built)*: treble G (the line the clef curls round), middle C in both clefs, and bass F (the
-   line between the clef's dots). Named with buttons or played on the piano, in any octave.
-3. Treble clef, notes inside the staff, read from the landmarks.
-4. Ledger lines above and below.
-5. Bass clef, then both clefs mixed.
-6. Sharps, flats, and naturals, then key signatures (G and F major first).
+### Rhythm (everyone, first)
 
-From lesson 5, playing a note asks for the right octave too.
+On a one-line percussion staff (ABC `clef=perc`). Answers are tapped: Space, a tap on the big button, or any piano
+key. From `rhythm-3` on, how long a key is held counts too, not only when it's pressed.
 
-**Reading rhythm** (answer: tapping)
-1. **Keep the beat** *(built)*: tap along with the metronome, four clicks to count in, then two bars of quarter
-   notes, at 80 beats a minute.
-2. Quarter, half, and whole notes in 4/4, with bar lines.
-3. Rests.
-4. Eighth notes.
-5. Dotted notes, then 3/4 and 2/4.
-6. Ties and simple syncopation.
+| Id | Lesson | Learn |
+|---|---|---|
+| `rhythm-1` | Keep the beat | The beat is a steady pulse; tap along with the metronome, after a count-in that measures the device's delay |
+| `rhythm-2` | Quarter notes and bars | One beat each, four to a bar of 4/4, counted "1 2 3 4" |
+| `rhythm-3` | Half notes | Two beats: press and hold |
+| `rhythm-4` | Whole notes | Four beats |
+| `rhythm-5` | Rests | Count the beat, but don't play |
+| `rhythm-6` | Eighth notes | Two to a beat, counted "1 and 2 and" |
+| `rhythm-7` | 3/4 and dotted half notes | Three beats to a bar; a dot adds half again |
+| `rhythm-8` | Dotted quarter notes and ties | A tie joins two notes into one longer one |
+| `rhythm-r` | Review: rhythm | |
 
-**Playing** (answer: the piano)
-1. Find the key: one note on the staff, played untimed.
-2. Play a rhythm on one key with the metronome.
-3. Play what you see, untimed: the next note waits for the right key.
-4. Play what you see with the metronome: each note judged for pitch and for time.
+### The staff and the keyboard (everyone)
 
-**Note names** follow the language: letters (C D E F G A B) in English, do ré mi fa sol la si in French. Tonic
-sol-fa, used by many choirs in West Africa, could be a later bridge lesson.
+No clef yet, so no note names on the staff.
 
-## Help that steps back
+| Id | Lesson | Learn |
+|---|---|---|
+| `staff-1` | Lines and spaces | Five lines and four spaces, counted from the bottom |
+| `staff-2` | Up and down | Higher on the staff sounds higher, and is further right on the piano. Every note played on the piano shows on the staff |
+| `staff-3` | Steps and skips | Line to the next space is a step, line to line is a skip; on the piano, the next white key and the one after it |
+| `staff-4` | Black keys in twos and threes | The repeating pattern, which is how you find your place |
+| `staff-5` | The note names | C sits left of the two black keys; the white keys are C D E F G A B, then they repeat. Middle C. Then: which path is yours? |
+| `staff-6` | Half steps and whole steps | A half step is the very next key, black or white. Most neighbouring white keys are a whole step apart, with a black key between them. **E–F and B–C have no black key between them, so they're half steps**, though the staff draws every step the same |
+| `staff-r` | Review: the staff and the keyboard | |
 
-A hint shows until the learner knows a lesson (a best of 90%), or as they choose in Options (**Help: Until I know
-it / Always / Never**, the kit's `EduGame.addHelpOption`): where each landmark is, what a line or space looks like,
-which note is sounding.
+### Treble clef and bass clef (parallel; treble is the default)
+
+Each lesson reads notes on the staff and plays them on the piano at once. From the first lesson, playing a note asks
+for the right octave.
+
+| Treble id | Treble lesson | Bass id | Bass lesson | Learn (both) |
+|---|---|---|---|---|
+| `treble-1` | The treble clef and G | `bass-1` | The bass clef and F | The clef marks one line: treble curls round G above middle C; bass's two dots sit either side of F below middle C |
+| `treble-2` | Middle C, D, and E | `bass-2` | Middle C, B, and A | Middle C on its own short line, then step away from it. Treble steps up, two whole steps. Bass steps down, and B is only a **half step** below C: the staff looks the same, the piano shows the difference |
+| `treble-3` | F and G | `bass-3` | G and F | Treble: E to F is a **half step**, the first on the way up. Bass: two whole steps down, to G and then F, the clef's own line |
+| `treble-4` | A, B, and C | `bass-4` | E, D, and C | An octave: middle C to the C above it (treble, passing the half step B–C), or middle C to the C below it (bass, passing the half step F–E) |
+| `treble-5` | The C major scale | `bass-5` | The C major scale | You've just read and played C to C. Its pattern is whole, whole, half, whole, whole, whole, half, which is what makes it sound major. All white keys, so no sharps or flats |
+| `treble-6` | The top of the staff | `bass-6` | The bottom of the staff | The rest of the staff: D, E, F (treble), or B, A, G (bass) |
+| `treble-7` | Ledger lines | `bass-7` | Ledger lines | Notes above and below the staff |
+| `treble-r` | Review: the treble clef | `bass-r` | Review: the bass clef | |
+
+**Both clefs** (optional, for pianists and some tenors; after both paths): `both-1` The grand staff, where the two
+staves meet at middle C; `both-2` Reading across the two staves; `both-r` Review.
+
+### Playing (in the learner's clef)
+
+Each has a treble and a bass version (`play-t1`, `play-b1`, and so on).
+
+| Lesson | Check |
+|---|---|
+| Play what you see | Five-note tunes from C to G (middle C up in treble, the C below up in bass), untimed: the game waits for each right key |
+| Play in time | The same tunes in quarter notes, with the metronome |
+| Longer notes | Tunes with half and whole notes |
+| A whole tune | Eight bars, with rests |
+
+### Sharps and flats (everyone)
+
+| Id | Lesson | Learn |
+|---|---|---|
+| `keys-1` | Sharps and flats | Black keys have two names: ♯ is a half step higher, ♭ a half step lower. F♯ and G♭ are the same key |
+| `keys-2` | Naturals, and how long a sign lasts | ♮ cancels a sharp or flat; a sign lasts to the end of the bar |
+| `keys-3` | Key signatures and the circle of fifths | A key signature puts sharps or flats on every bar. The **circle of fifths** shows every major key: clockwise, each key starts a fifth higher and adds one sharp; counter-clockwise, a fifth lower and one more flat. Transposing instruments, and which music uses which keys |
+
+**The circle of fifths** is drawn on every key lesson's Learn page, with the new key lit up and the keys already
+learned marked, so each key has a place to hang on. It's a reference to look at, not something to memorize.
+
+### Sharp keys and flat keys (everyone, either order)
+
+The menu suggests which ladder comes first; each ladder stays together. Every key is taught as the major-scale pattern
+(whole, whole, half, whole, whole, whole, half) starting on a new note, which is why it needs one more sharp or flat.
+Each Learn page names who plays in that key a lot ("Violinists and guitarists often play in D major", "Band music is
+often in B♭").
+
+| Sharp id | Sharp key | Flat id | Flat key |
+|---|---|---|---|
+| `sharps-1` | G major (F♯) | `flats-1` | F major (B♭) |
+| `sharps-2` | D major (F♯, C♯) | `flats-2` | B♭ major (B♭, E♭) |
+| `sharps-3` | A major (3 sharps) | `flats-3` | E♭ major (3 flats) |
+| `sharps-4` | E major (4 sharps) | `flats-4` | A♭ major (4 flats) |
+| `sharps-r` | Review: sharp keys | `flats-r` | Review: flat keys |
+
+Each ladder also teaches its shortcut: in a sharp key, the key is a half step above the last sharp; in a flat key, the
+key is the next-to-last flat (F major, with one flat, is the one to remember). Keys with 5 to 7 sharps or flats, and minor keys (each major key's relative minor), are
+for later.
+
+### Optional units
+
+| Unit | For | Lessons |
+|---|---|---|
+| Choir: four parts | Choir singers | The hymn layout (soprano and alto on the treble staff, tenor and bass on the bass staff); finding your own part (stems up or down); following it while the other parts are there |
+| Alto and tenor clefs | Viola, cello, bassoon, and trombone | Each clef marks middle C on a different line |
+| Tonic sol-fa | Choirs that read sol-fa (many in West Africa) | Do is the first note of the key, wherever the key signature puts it |
+| Drum kit | Drummers | Each line and space is a drum or cymbal; notes with an x for cymbals |
 
 ## How it's tested
 
@@ -120,6 +275,8 @@ which note is sounding.
   test page: lesson 1 by its buttons, lesson 2 on the computer keyboard (checking a QWERTY "D" key plays E), and
   lesson 3 by pressing Space on the beat; checks the saved results.
 - `tests/kolibri_play.py`: the steps the kit's real-Kolibri and games page tests play (lesson 1).
+
+These describe 0.1.x, with its three lessons in one zip. The lessons above replace them.
 
 ## Accessibility
 
