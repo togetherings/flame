@@ -3,17 +3,16 @@
    var(--eg-good) #009E73 (bluish green), var(--eg-bad) #D55E00 (vermilion), var(--eg-retry) #F0E442 (yellow);
    more of them: #0072B2 blue, #56B4E9 sky blue, #E69F00 orange, #CC79A7 reddish purple. Never let colour carry
    the meaning alone: add a word, a mark (✓ ✗) or a shape too. See the kit's docs/ACCESSIBILITY.md. */
-:root { --bg: #fbf6f1; --text: #22201e; --muted: #645c55; --accent: #b23c0b; --line: #dfcdbd; --card: #fff;
+:root { --on-accent: #fff; --bg: #fbf6f1; --text: #22201e; --muted: #645c55; --accent: #b23c0b; --line: #dfcdbd; --card: #fff;
   --key-white: #fff; --key-black: #22201e; --now: #E69F00; }
-:root[data-theme=dark] { --bg: #1a1513; --text: #efe9e4; --muted: #b3a79e; --accent: #f08a4b; --line: #4d3d33; --card: #251e1a;
+:root[data-theme=dark] { --on-accent: #1a1513; --bg: #1a1513; --text: #efe9e4; --muted: #b3a79e; --accent: #f08a4b; --line: #4d3d33; --card: #251e1a;
   --key-white: #e8e2dc; --key-black: #0d0b0a; }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; font: 18px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--text); }
 main { max-width: 34rem; margin: 0 auto; padding: 1.5rem 1rem; text-align: center; }
 [hidden] { display: none !important; }
 .muted { color: var(--muted); }
-button { font: inherit; padding: .6rem 1.2rem; min-width: 4rem; border-radius: 10px; border: 2px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
-:root[data-theme=dark] button { color: #1a1513; }
+button { font: inherit; padding: .6rem 1.2rem; min-width: 4rem; border-radius: 10px; border: 2px solid var(--accent); background: var(--accent); color: var(--on-accent); cursor: pointer; }
 button.quiet { background: transparent; color: var(--accent); }
 button.small { padding: .2rem .7rem; font-size: .9rem; min-width: 0; }
 button:disabled { opacity: .45; cursor: default; }
@@ -26,11 +25,10 @@ button.level { width: 100%; display: grid; grid-template-columns: 2.4rem 1fr aut
   column-gap: .8rem; text-align: start; background: var(--card); color: var(--text); border-color: var(--line); }
 button.level.next { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
 .level .num { grid-area: num; align-self: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: flex;
-  align-items: center; justify-content: center; background: var(--accent); color: #fff; font-weight: 700; }
-:root[data-theme=dark] .level .num { color: #1a1513; }
+  align-items: center; justify-content: center; background: var(--accent); color: var(--on-accent); font-weight: 700; }
 .level .name { grid-area: name; font-weight: 700; }
 .level .status { grid-area: status; font-size: .9rem; color: var(--muted); }
-.level .badge { grid-area: badge; align-self: start; font-size: .8rem; font-weight: 700; padding: .1rem .5rem; border-radius: 999px; background: var(--accent); color: #fff; }
+.level .badge { grid-area: badge; align-self: start; font-size: .8rem; font-weight: 700; padding: .1rem .5rem; border-radius: 999px; background: var(--accent); color: var(--on-accent); }
 .level .badge.done { background: var(--eg-good); }
 
 /* A round */

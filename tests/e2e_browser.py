@@ -46,9 +46,11 @@ def play_staff(frame, page, shots):
     """Lesson 1 with the answer buttons: one wrong answer on purpose, so the score is 90%."""
     frame.click("button.level[data-level=staff]")
     wait(frame, PLAYING, "the round started")
+    seen = []
     for i in range(10):
         wait(frame, "document.querySelector('#answers button.answer') !== null", "question %d" % (i + 1))
         want = frame.evaluate("document.getElementById('music').getAttribute('data-answer')")
+        seen.append(want)
         abc = frame.evaluate("document.getElementById('music').getAttribute('data-abc')")
         assert "clef=none" in abc, abc                       # no clef yet, so no names
         assert frame.locator("#music svg").count() == 1, "the staff is drawn"
@@ -61,6 +63,8 @@ def play_staff(frame, page, shots):
             frame.click("#answers button.answer[data-answer=%s]" % want)
         frame.wait_for_timeout(1300)
     wait(frame, DONE, "the round finished")
+    counts = {a: seen.count(a) for a in ("line", "space", "higher", "lower")}
+    assert counts == {"line": 3, "space": 3, "higher": 2, "lower": 2}, "balanced questions: %s" % counts
     result = frame.inner_text("#result")
     assert "9 of 10" in result and "90%" in result, result
     shot(page, shots, "staff-result")
@@ -75,14 +79,18 @@ def play_landmarks(frame, page, shots):
     assert frame.inner_text("#piano .key[data-code=KeyD]") == "D", "QWERTY letters on the keys"
     shot(page, shots, "landmarks-question")
     frame.click("#question")          # the learner taps the game, which gives it the keyboard
+    tunes = []
     for i in range(10):
         wait(frame, "document.querySelector('#answers button.answer') !== null", "question %d" % (i + 1))
+        tunes.append(frame.evaluate("document.getElementById('music').getAttribute('data-abc')"))
         want = frame.evaluate("document.getElementById('music').getAttribute('data-answer')")
         page.keyboard.press(keys[want])
         wait(frame, "document.getElementById('feedback').textContent !== ''", "answered")
         assert frame.inner_text("#feedback") == "Right!", "%s played on %s: %s" % (want, keys[want], frame.inner_text("#feedback"))
         frame.wait_for_timeout(800)
     wait(frame, DONE, "the round finished")
+    assert all(tunes[k] != tunes[k - 1] for k in range(1, 10)), "never the same note twice in a row"
+    assert all(2 <= tunes.count(x) <= 3 for x in set(tunes)) and len(set(tunes)) == 4, "each landmark 2 or 3 times"
     assert "100%" in frame.inner_text("#result"), frame.inner_text("#result")
     frame.click("#next-level")
 
@@ -106,6 +114,37 @@ def play_beat(frame, page, shots):
     shot(page, shots, "beat-result")
     assert "8 of 8 beats on time" in result, result + " " + marks
     assert "You passed" in frame.inner_text("#pass-text")
+
+
+CONTRAST = """() => {
+  function rgb(c) { var m = c.match(/[\\d.]+/g).map(Number); return m.length > 3 && m[3] === 0 ? null : m.slice(0, 3); }
+  function lum(c) { return c.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); })
+    .reduce(function (s, v, i) { return s + v * [0.2126, 0.7152, 0.0722][i]; }, 0); }
+  function back(el) { for (; el; el = el.parentElement) { var b = rgb(getComputedStyle(el).backgroundColor); if (b) return b; } return [255, 255, 255]; }
+  var bad = [];
+  document.querySelectorAll("button, span, p, li, h1, h2").forEach(function (el) {
+    var own = Array.prototype.some.call(el.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); });
+    if (!own || !el.offsetParent) return;
+    var a = lum(rgb(getComputedStyle(el).color)), b = lum(back(el));
+    var ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    if (ratio < 4.5) bad.push(el.textContent.trim().slice(0, 30) + " (" + ratio.toFixed(1) + ")");
+  });
+  return bad;
+}"""
+
+
+def check_themes(page, base, shots):
+    """Every word on the lessons list and in a round stands out from what's behind it (4.5:1, WCAG AA), in
+    the light and the dark theme."""
+    for theme in ("light", "dark"):
+        frame = testing.open_game(page, base)
+        frame.evaluate("document.documentElement.setAttribute('data-theme', %r)" % theme)
+        bad = frame.evaluate(CONTRAST)
+        frame.click("button.level[data-level=landmarks]")
+        wait(frame, "document.querySelector('#answers button.answer') !== null", "lesson 2 started")
+        bad += frame.evaluate(CONTRAST)
+        shot(page, shots, "landmarks-%s" % theme)
+        assert not bad, "%s theme: hard to read: %s" % (theme, ", ".join(bad))
 
 
 def check_kept(page):
@@ -140,6 +179,7 @@ def main():
             errors = testing.watch(context)
             page = context.new_page()
             check_languages(page, base, args.screenshots)
+            check_themes(page, base, args.screenshots)
             testing.play_steps(page, base, ROOT, shots=args.screenshots)
             frame = testing.open_game(page, base)
             play_staff(frame, page, args.screenshots)
