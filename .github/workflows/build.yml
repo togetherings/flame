@@ -35,7 +35,7 @@ jobs:
     with:
       browser-tests: python -m tests.e2e_browser --screenshots screenshots   # the game's browser test (Playwright)
       games-page: true                     # also play it on the Kolibri Games games page
-    #   tests: node tests/run-tests.js     # the game's own tests, if it has any
+      tests: node tests/unit.js            # the music basics (js/music.js)
     #   each-language: true                # also one zip per language (for games in several languages)
     #   release-bundles: true              # games with packages: a release gets a zip of zips per language
     #   kolibri: false                     # to skip playing it in a real Kolibri

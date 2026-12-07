@@ -3,21 +3,56 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>My game</title>
+  <title>FLAME</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main>
-    <p class="level" id="level"></p>
-    <p class="question" id="question" aria-live="polite"></p>
-    <div class="answers" id="answers"></div>
-    <p class="feedback" id="feedback" role="status"></p>
-    <button type="button" class="quiet" id="restart" data-t="start_over">Start over</button>
-    <p class="where" id="where"></p>
+    <!-- The lessons: each is a scoreboard of its own, with the learner's best, a tick once passed, and "Next". -->
+    <section id="levels">
+      <p data-t="intro"></p>
+      <ol class="levels" id="level-list" data-t-attr="aria-label:lessons_label"></ol>
+    </section>
+
+    <!-- A round of a lesson. -->
+    <section id="play" hidden>
+      <div class="bar">
+        <span class="muted" id="progress"></span>
+        <button type="button" class="quiet small" id="quit" data-t="lessons_button">Lessons</button>
+      </div>
+      <p class="question" id="question" tabindex="-1"></p>
+      <div class="music" id="music"></div>
+      <div class="answers" id="answers"></div>
+      <div class="beat" id="beat" hidden>
+        <p class="count" id="count" aria-live="off"></p>
+        <button type="button" class="tap" id="tap" data-t="beat.tap">Tap</button>
+        <button type="button" id="beat-start" data-t="beat.start">Start</button>
+      </div>
+      <div id="piano" hidden></div>
+      <p class="hint" id="hint"></p>
+      <p class="feedback" id="feedback" role="status"></p>
+    </section>
+
+    <!-- The result: "Next lesson" only after a pass, "That's your best yet!" only when it beat an earlier one. -->
+    <section id="done" hidden>
+      <p class="result" id="result" role="status"></p>
+      <p class="marks" id="marks"></p>
+      <p id="pass-text"></p>
+      <p id="new-best" data-t="new_best" hidden></p>
+      <div class="buttons">
+        <button type="button" id="next-level" data-t="next_lesson" hidden>Next lesson</button>
+        <button type="button" id="again" data-t="again">Play again</button>
+        <button type="button" class="quiet" id="to-levels" data-t="lessons_button">Lessons</button>
+      </div>
+    </section>
   </main>
   <!-- edugame-config.js and edugame.js are made by "edugame build"; keep these two lines. -->
   <script src="edugame-config.js"></script>
   <script src="edugame.js"></script>
+  <script src="vendor/abcjs/abcjs-basic-min.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/piano.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

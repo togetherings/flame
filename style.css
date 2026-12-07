@@ -3,19 +3,78 @@
    var(--eg-good) #009E73 (bluish green), var(--eg-bad) #D55E00 (vermilion), var(--eg-retry) #F0E442 (yellow);
    more of them: #0072B2 blue, #56B4E9 sky blue, #E69F00 orange, #CC79A7 reddish purple. Never let colour carry
    the meaning alone: add a word, a mark (✓ ✗) or a shape too. See the kit's docs/ACCESSIBILITY.md. */
-:root { --bg: #f6f7f4; --text: #1f2a24; --muted: #5d6a62; --accent: #2f6f5e; --line: #cfd8d2; }
-:root[data-theme=dark] { --bg: #141a17; --text: #e7eee9; --muted: #a5b3aa; --accent: #6cc1a6; --line: #34413a; }
+:root { --bg: #fbf6f1; --text: #22201e; --muted: #645c55; --accent: #b23c0b; --line: #dfcdbd; --card: #fff;
+  --key-white: #fff; --key-black: #22201e; --now: #E69F00; }
+:root[data-theme=dark] { --bg: #1a1513; --text: #efe9e4; --muted: #b3a79e; --accent: #f08a4b; --line: #4d3d33; --card: #251e1a;
+  --key-white: #e8e2dc; --key-black: #0d0b0a; }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; font: 18px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--text); }
-main { max-width: 32rem; margin: 0 auto; padding: 1.5rem 1rem; text-align: center; }
-h1 { font-size: 1.6rem; margin: 0 0 .5rem; }
-.level, .where { color: var(--muted); }
-.where { font-size: .85rem; margin-top: 2rem; }
-.question { font-size: 1.8rem; font-weight: 600; min-height: 2.5rem; }
-.answers { display: flex; justify-content: center; gap: .75rem; flex-wrap: wrap; }
+main { max-width: 34rem; margin: 0 auto; padding: 1.5rem 1rem; text-align: center; }
+[hidden] { display: none !important; }
+.muted { color: var(--muted); }
 button { font: inherit; padding: .6rem 1.2rem; min-width: 4rem; border-radius: 10px; border: 2px solid var(--accent); background: var(--accent); color: #fff; cursor: pointer; }
-:root[data-theme=dark] button { color: #141a17; }
-button.quiet { background: transparent; color: var(--accent); margin-top: 1rem; }
+:root[data-theme=dark] button { color: #1a1513; }
+button.quiet { background: transparent; color: var(--accent); }
+button.small { padding: .2rem .7rem; font-size: .9rem; min-width: 0; }
+button:disabled { opacity: .45; cursor: default; }
 button:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.buttons { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; margin-top: 1rem; }
+
+/* The lessons */
+.levels { list-style: none; padding: 0; margin: 1rem 0; display: grid; gap: .7rem; }
+button.level { width: 100%; display: grid; grid-template-columns: 2.4rem 1fr auto; grid-template-areas: "num name badge" "num status status";
+  column-gap: .8rem; text-align: start; background: var(--card); color: var(--text); border-color: var(--line); }
+button.level.next { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.level .num { grid-area: num; align-self: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; display: flex;
+  align-items: center; justify-content: center; background: var(--accent); color: #fff; font-weight: 700; }
+:root[data-theme=dark] .level .num { color: #1a1513; }
+.level .name { grid-area: name; font-weight: 700; }
+.level .status { grid-area: status; font-size: .9rem; color: var(--muted); }
+.level .badge { grid-area: badge; align-self: start; font-size: .8rem; font-weight: 700; padding: .1rem .5rem; border-radius: 999px; background: var(--accent); color: #fff; }
+.level .badge.done { background: var(--eg-good); }
+
+/* A round */
+.bar { display: flex; justify-content: space-between; align-items: center; min-height: 2rem; }
+.question { font-size: 1.3rem; font-weight: 600; min-height: 2.5rem; margin: .6rem 0; }
+.question:focus { outline: none; }
+.music { color: var(--text); max-width: 22rem; margin: 0 auto; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: .5rem 1rem; }
+.music svg { display: block; width: 100%; height: auto; }
+.music svg path, .music svg text, .music svg rect:not(.abcjs-selection) { fill: currentColor; }
+.music .abcjs-note.now path { fill: var(--now); }
+.answers { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; margin: 1rem 0 .5rem; }
+.answers .answer { min-width: 3.4rem; }
+.hint { color: var(--muted); font-size: .95rem; min-height: 1.4rem; }
 .feedback { min-height: 1.5rem; font-weight: 600; }
 .feedback.good { color: var(--eg-good); }
+.feedback.bad { color: var(--eg-bad); }
+
+/* Keep the beat */
+.beat { margin: 1rem 0; display: flex; flex-direction: column; align-items: center; gap: .6rem; }
+.count { font-size: 2.2rem; font-weight: 700; min-height: 3.3rem; margin: 0; color: var(--accent); }
+button.tap { width: 9rem; height: 9rem; border-radius: 50%; font-size: 1.4rem; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+button.tap.down { transform: scale(.94); filter: brightness(1.15); }
+
+/* The piano: 11 white keys on a 22-column grid; each black key spans the edge between two white keys. */
+.piano { margin: .8rem auto 0; max-width: 32rem; }
+.piano-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: .3rem; }
+.piano-range { color: var(--muted); font-size: .9rem; }
+.piano-keys { display: grid; grid-template-columns: repeat(22, 1fr); grid-template-rows: 9rem; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.piano .key { grid-row: 1; min-width: 0; padding: 0 0 .35rem; border-radius: 0 0 6px 6px; font-size: .8rem; display: flex; align-items: flex-end; justify-content: center; }
+.piano .key.white { background: var(--key-white); color: #444; border: 1px solid #8a8079; height: 100%; }
+.piano .key.black { background: var(--key-black); color: #eee; border: 1px solid #000; height: 60%; width: 64%; justify-self: center; z-index: 1; }
+.piano .key.down.white { background: var(--now); color: #000; }
+.piano .key.down.black { background: #b07a00; }
+
+/* The result */
+.result { font-size: 1.3rem; font-weight: 600; }
+.marks { font-size: 1.4rem; letter-spacing: .2rem; }
+
+@media (max-width: 420px) {
+  main { padding: 1rem .6rem; }
+  .question { font-size: 1.1rem; margin: .3rem 0; }
+  .music { max-width: 15rem; padding: .3rem .6rem; }
+  .answers { gap: .35rem; margin: .7rem 0 .3rem; }
+  .answers .answer { min-width: 0; padding: .45rem .65rem; }
+  .piano-keys { grid-template-rows: 7rem; }
+  .piano .key { font-size: .7rem; }
+}
