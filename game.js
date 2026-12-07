@@ -72,24 +72,39 @@
   }
 
   // ---- The lessons' questions
+  // Questions come from a balanced deck: each answer as often as the others, shuffled, and never the same
+  // question twice in a row.
+  function deck(items, count) {
+    var list = [];
+    while (list.length < count) list = list.concat(shuffle(items.slice()));
+    list = list.slice(0, count);
+    for (var tries = 0; tries < 50 && repeats(list); tries++) shuffle(list);
+    return list;
+  }
+  function repeats(list) {
+    for (var i = 1; i < list.length; i++) if (list[i] === list[i - 1]) return true;
+    return false;
+  }
+  function position(line) {             // a staff position from -1 to 9 on a line (even) or in a space (odd)
+    var p;
+    do { p = -1 + Math.floor(Math.random() * 11); } while ((p % 2 === 0) !== line);
+    return p;
+  }
+
   // The staff: notes on the staff and next to it (positions -1 to 9), drawn with no clef, so no names.
+  // 6 line-or-space questions (3 of each) and 4 higher-or-lower ones (2 of each).
   function staffQuestions() {
-    var list = [], prev = null;
-    for (var i = 0; i < QUESTIONS; i++) {
-      var kind = i < 6 ? "line" : "higher", p;
-      do { p = -1 + Math.floor(Math.random() * 11); } while (p === prev);
-      prev = p;
-      if (kind === "line") list.push({ kind: kind, notes: [p] });
-      else {
-        var q;
-        do { q = -1 + Math.floor(Math.random() * 11); } while (q === p);
-        list.push({ kind: kind, notes: [p, q] });
-      }
-    }
+    var list = deck(["line", "space"], 6).map(function (a) { return { kind: "line", notes: [position(a === "line")] }; });
+    deck(["higher", "lower"], 4).forEach(function (a) {
+      var p, q;
+      do { p = -1 + Math.floor(Math.random() * 11); q = -1 + Math.floor(Math.random() * 11); } while (p === q);
+      if ((q > p) !== (a === "higher")) { var x = p; p = q; q = x; }
+      list.push({ kind: "higher", notes: [p, q] });
+    });
     return shuffle(list);
   }
 
-  // Landmark notes: each has a hint for while the learner learns them.
+  // Landmark notes: each has a hint for while the learner learns them. Each comes up 2 or 3 times in 10.
   var LANDMARKS = [
     { clef: "treble", note: "G4", hint: "hint.treble_g" },
     { clef: "treble", note: "C4", hint: "hint.treble_c" },
@@ -97,14 +112,7 @@
     { clef: "bass", note: "F3", hint: "hint.bass_f" }
   ];
   function landmarkQuestions() {
-    var list = [], prev = null;
-    for (var i = 0; i < QUESTIONS; i++) {
-      var lm;
-      do { lm = pick(LANDMARKS); } while (lm === prev);
-      prev = lm;
-      list.push({ kind: "name", landmark: lm });
-    }
-    return list;
+    return deck(LANDMARKS, QUESTIONS).map(function (lm) { return { kind: "name", landmark: lm }; });
   }
 
   // ---- The lessons list
