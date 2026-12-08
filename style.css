@@ -68,6 +68,18 @@ button.tap.down { transform: scale(.94); filter: brightness(1.15); }
 .piano .key.black { background: var(--key-black); color: #eee; border: 1px solid #000; height: 60%; width: 64%; justify-self: center; z-index: 1; }
 .piano .key.down.white { background: var(--now); color: #000; }
 .piano .key.down.black { background: #b07a00; }
+/* Lit keys: a question's keys (blue, ●) and the right key after a wrong answer (green, ✓): a mark as well as a colour. */
+.piano .key { flex-direction: column; align-items: center; justify-content: flex-end; gap: .2rem; }
+.piano .key.lit, .piano .key.good { font-weight: 700; }
+.piano .key.lit::before, .piano .key.good::before { font-size: 1rem; line-height: 1; }
+.piano .key.lit::before { content: "●"; }
+.piano .key.good::before { content: "✓"; }
+.piano .key.white.lit { background: #cfe4f5; color: #00456b; border-color: var(--ask-note); }
+.piano .key.black.lit { background: #0072B2; color: #fff; }
+.piano .key.white.good { background: #c9eedf; color: #00513a; border-color: #007a58; }
+.piano .key.black.good { background: #007a58; color: #fff; }
+#learn-piano-slot .piano, #work-piano-slot .piano { margin-top: .6rem; }
+#show-me { margin-top: .4rem; }
 
 /* The result */
 .result { font-size: 1.3rem; font-weight: 600; }

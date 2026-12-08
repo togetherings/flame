@@ -3,8 +3,10 @@
    (or the two buttons) move it an octave. Each key shows the letter that plays it, from lang/*.json
    ("piano.white", "piano.black"), since the letters printed on keyboards differ between languages.
 
-   FlamePiano.create(element, {onNote: function (midi) {}}) -> {show(c), hide(), active, base}
-   While shown, a tap on a key or a press of a computer key calls onNote with the MIDI note and plays it. */
+   FlamePiano.create(element, {onNote: function (midi) {}}) -> {show(c, {fixed}), hide(), light(), flash(), ...}
+   While shown, a tap on a key or a press of a computer key calls onNote with the MIDI note and plays it.
+   show(c, {fixed: true}) keeps it at one octave (no octave buttons, Z and X do nothing, no note names shown):
+   lessons that ask for exact keys, or haven't taught note names yet. Each key has data-midi. */
 (function (root) {
   "use strict";
   var M = root.FlameMusic, t = root.EduGame.t;
@@ -72,6 +74,7 @@
       });
       Object.keys(keys).forEach(function (code) {
         var n = M.keyNote(code, piano.base);
+        keys[code].setAttribute("data-midi", String(n));
         keys[code].textContent = keys[code].getAttribute("data-letter");
         keys[code].setAttribute("aria-label", t("piano.key", { note: noteName(n), key: keys[code].getAttribute("data-letter") }));
       });
@@ -96,6 +99,7 @@
     function releaseAll() { Object.keys(keys).forEach(release); }
 
     function shift(by) {
+      if (piano.fixed) return;
       piano.base = M.shiftOctave(piano.base, by);
       label();
     }
@@ -116,13 +120,37 @@
     document.addEventListener("keyup", function (e) { release(e.code); });
     root.addEventListener("blur", releaseAll);   // no key stuck down when the page loses the keyboard
 
-    piano.show = function (base) {
+    piano.show = function (base, how) {
       if (base !== undefined) piano.base = base;
+      piano.fixed = !!(how && how.fixed);
+      top.hidden = piano.fixed;
       piano.active = true;
       el.hidden = false;
       label();
+      piano.light([]);
     };
-    piano.hide = function () { piano.active = false; el.hidden = true; releaseAll(); };
+    piano.hide = function () { piano.active = false; el.hidden = true; releaseAll(); piano.light([]); };
+
+    function keyFor(midi) {
+      var found = null;
+      Object.keys(keys).forEach(function (code) { if (M.keyNote(code, piano.base) === midi) found = keys[code]; });
+      return found;
+    }
+    /** Lights keys (MIDI notes) with a class: "lit" (the default), "good" or "bad"; light([]) clears that class. */
+    piano.light = function (midis, cls) {
+      cls = cls || "lit";
+      Object.keys(keys).forEach(function (code) { keys[code].classList.remove(cls); });
+      midis.forEach(function (m) { var k = keyFor(m); if (k) k.classList.add(cls); });
+    };
+    piano.clearAll = function () { ["lit", "good", "bad"].forEach(function (c) { piano.light([], c); }); };
+    /** Plays a note as if its key were pressed, without calling onNote (Show me). */
+    piano.flash = function (midi, seconds) {
+      var k = keyFor(midi);
+      root.FlameSound.note(midi, seconds || 0.6);
+      if (!k) return;
+      k.classList.add("down");
+      setTimeout(function () { k.classList.remove("down"); }, (seconds || 0.6) * 800);
+    };
     piano.relabel = label;
     piano.noteName = noteName;
     return piano;

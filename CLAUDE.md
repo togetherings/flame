@@ -11,9 +11,13 @@
   `vendor/abcjs/`), written pitch is step/alter/octave in scientific pitch notation, played pitch is a MIDI note
   number, computer keys are KeyboardEvent `code` values.
 - `js/lessons.js` has the lessons (Learn pages, what rhythms and questions they use); `js/rhythm.js` makes, writes
-  (ABC) and judges rhythms; `js/music.js` the music basics; all three run in Node (`tests/unit.js`). `js/sound.js`
-  is sound and timing, `game.js` Learn, Try and Check. `js/piano.js` (the piano) waits for the staff lessons: it's
-  in `exclude` until then. `menu.html` and `menu/` are the website's menu (the kit's starter), never in a zip.
+  (ABC) and judges rhythms; `js/staffq.js` makes the staff and keyboard lessons' questions; `js/music.js` the music
+  basics; all four run in Node (`tests/unit.js`). `js/sound.js` is sound and timing, `js/piano.js` the piano (keys
+  carry data-midi; lit keys get a mark as well as a colour), `game.js` Learn, Try and Check for both kinds of
+  lesson ("notes" lessons, and rhythm ones). `menu.html` and `menu/` are the website's menu (the kit's starter),
+  never in a zip.
+- The browser test answers questions from `#music`'s `data-answer` (a button) or `data-play` (keys to play): keep
+  them when changing questions.
 - Focus moves only just after the learner tapped or pressed a key (`focus()` in game.js,
   `navigator.userActivation.isActive`): Kolibri's frame refuses it otherwise, and the browser test fails on the error. A press ends only the way it started (key or pointer).
 - The game's files are at the top of the repository; `exclude` in `edugame.json` keeps the README, tests and other

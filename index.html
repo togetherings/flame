@@ -17,7 +17,9 @@
       <div class="example" id="learn-example" hidden>
         <div class="music" id="learn-music"></div>
         <p class="count" id="learn-count" aria-live="off"></p>
+        <div id="learn-piano-slot"></div>
         <button type="button" class="quiet" id="listen" data-t="listen">Listen</button>
+        <button type="button" class="quiet" id="show-me" data-t="show_me">Show me</button>
       </div>
       <div class="buttons">
         <button type="button" class="quiet" id="learn-back" data-t="back">Back</button>
@@ -37,6 +39,7 @@
       <p class="question" id="question" tabindex="-1"></p>
       <div class="music" id="music"></div>
       <div class="answers" id="answers"></div>
+      <div id="work-piano-slot"><div id="piano" hidden></div></div>
       <div class="tap-box" id="tap-box" hidden>
         <p class="count" id="count" aria-live="off"></p>
         <button type="button" class="tap" id="tap" data-t="tap">Tap</button>
@@ -73,8 +76,10 @@
   <script src="vendor/abcjs/abcjs-basic-min.js"></script>
   <script src="js/music.js"></script>
   <script src="js/rhythm.js"></script>
+  <script src="js/staffq.js"></script>
   <script src="js/lessons.js"></script>
   <script src="js/sound.js"></script>
+  <script src="js/piano.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

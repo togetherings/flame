@@ -5,6 +5,7 @@ var assert = require("assert");
 var M = require("../js/music.js");
 var R = require("../js/rhythm.js");
 var L = require("../js/lessons.js");
+var Q = require("../js/staffq.js");
 
 var passed = 0;
 function test(what, fn) { fn(); passed += 1; console.log("ok - " + what); }
@@ -131,6 +132,32 @@ test("judging: on time, held long enough, extra taps", function () {
   assert.deepStrictEqual(late.results, ["miss", "miss", "miss"]);
 });
 
+test("a long note counts once held into its last beat, with 150 ms to spare", function () {
+  // A half note at 80 beats a minute (750 ms a beat) must be held past 750 - 150 = 600 ms; a whole note past 2100 ms.
+  assert.strictEqual(R.holdUntil(0, 2, 750), 600);
+  assert.strictEqual(R.holdUntil(1000, 4, 750), 3100);
+  var half = [{ at: 0, end: 1500, hold: true, holdUntil: R.holdUntil(0, 2, 750) }];
+  assert.deepStrictEqual(R.judge(half, [{ down: 0, up: 650 }], 0).results, ["ok"]);    // let go well before the end
+  assert.deepStrictEqual(R.judge(half, [{ down: 0, up: 500 }], 0).results, ["short"]);  // still in the first beat
+  assert.deepStrictEqual(R.judge(half, [{ down: 100, up: 750 }], 100).results, ["ok"]); // the device's delay is taken off too
+});
+
+test("a question about a note or rest gets a bar that has it, even in the review's mix of rhythms", function () {
+  var random = R.seeded(3);
+  L.LESSONS.filter(function (l) { return l.rhythm; }).forEach(function (lesson) {
+    var specs = Array.isArray(lesson.rhythm) ? lesson.rhythm : [lesson.rhythm];
+    var values = [];
+    specs.forEach(function (s) { s.groups.forEach(function (g) { R.GROUPS[g].forEach(function (v) { if (values.indexOf(v) < 0 && v !== "e") values.push(v); }); }); });
+    values.forEach(function (v) {
+      for (var k = 0; k < 20; k++) {
+        var made = R.barWith(lesson.rhythm, v, random);
+        assert.ok(made.at >= 0 && made.bars[0][made.at] === v, lesson.id + ": " + v + " in " + made.bars[0].join(" "));
+        assert.strictEqual(R.barBeats(made.bars[0]), made.spec.beats);
+      }
+    });
+  });
+});
+
 test("the window for eighth notes is narrower, so one tap can't count for two notes", function () {
   var eighths = [{ at: 0 }, { at: 455 }, { at: 910 }];
   assert.strictEqual(R.window(eighths, 150), 150);
@@ -140,7 +167,7 @@ test("the window for eighth notes is narrower, so one tap can't count for two no
 
 test("every lesson makes bars that add up, with what it teaches", function () {
   var random = R.seeded(7);
-  L.LESSONS.forEach(function (lesson) {
+  L.LESSONS.filter(function (l) { return l.rhythm; }).forEach(function (lesson) {
     (Array.isArray(lesson.rhythm) ? lesson.rhythm : [lesson.rhythm]).forEach(function (spec) {
       for (var k = 0; k < 40; k++) {
         var bars = R.makeRhythm(spec, 2, random);
@@ -165,7 +192,7 @@ test("every lesson makes bars that add up, with what it teaches", function () {
 test("every lesson's Learn examples add up to whole bars", function () {
   L.LESSONS.forEach(function (lesson) {
     lesson.learn.forEach(function (page) {
-      if (!page.example) return;
+      if (!page.example || !page.example.bars) return;
       var beats = page.example.meter === "3/4" ? 3 : 4;
       page.example.bars.forEach(function (bar) { assert.strictEqual(R.barBeats(bar), beats, lesson.id + " " + bar.join(" ")); });
     });
@@ -174,7 +201,89 @@ test("every lesson's Learn examples add up to whole bars", function () {
 
 test("every lesson's next lesson exists, or is a lesson still to build", function () {
   L.LESSONS.forEach(function (lesson) {
-    assert.ok(L.find(lesson.next) || lesson.next === "staff-1", lesson.id + " -> " + lesson.next);
+    assert.ok(L.find(lesson.next) || lesson.next === "treble-1", lesson.id + " -> " + lesson.next);
+  });
+});
+
+// ---- The staff and the keyboard (js/staffq.js)
+
+test("staff places sound as the treble clef's notes, and the piano's keys line up", function () {
+  assert.strictEqual(Q.midiAt(0), 64);    // the bottom line: E4
+  assert.strictEqual(Q.midiAt(-2), 60);   // a ledger line below: middle C
+  assert.strictEqual(Q.midiAt(8), 77);    // the top line: F5, the piano's last key
+  assert.deepStrictEqual(Q.blacks(), [61, 63, 66, 68, 70, 73, 75]);
+  assert.strictEqual(Q.nameOf(65), "F");
+  assert.strictEqual(Q.groupOf(63), 2);
+  assert.strictEqual(Q.groupOf(70), 3);
+});
+
+test("every kind of question, made 50 times for each answer, is right about its own answer", function () {
+  var random = R.seeded(11), names = ["C", "D", "E", "F", "G", "A", "B"];
+  function onPiano(m) { return m >= Q.LOW && m <= Q.HIGH; }
+  ["linespace", "whichline", "higher", "direction", "stepskip", "playstep", "group", "whichgroup", "findname",
+   "namekey", "middlec", "halfwhole", "playhalf"].forEach(function (kind) {
+    Q.wants(kind, names).forEach(function (want) {
+      for (var k = 0; k < 50; k++) {
+        var q = Q.make(kind, want, random, names), what = kind + " " + want + " " + JSON.stringify(q);
+        (q.lit || []).forEach(function (m) { assert.ok(onPiano(m), "lit on the piano: " + what); });
+        if (q.example) {
+          q.example.forEach(function (m) { assert.ok(onPiano(m), "answer on the piano: " + what); });
+          assert.ok(q.answer.ok(q.example), "its example answers it: " + what);
+        }
+        if (q.options) assert.ok(q.options.map(String).indexOf(String(q.answer)) >= 0, "its answer is a choice: " + what);
+        var p = q.positions;
+        switch (kind) {
+          case "linespace":
+            assert.ok(p[0] >= 0 && p[0] <= 8 && (p[0] % 2 === 0 ? "line" : "space") === q.answer, what); break;
+          case "whichline":
+            assert.strictEqual(q.answer, Math.floor(p[0] / 2) + 1, what); break;
+          case "higher":
+            assert.strictEqual(q.answer, p[1] > p[0] ? "higher" : "lower", what); break;
+          case "direction":
+            assert.strictEqual(want === "up", p[1] > p[0], what);
+            assert.ok(!q.answer.ok([q.example[1], q.example[0]]), "the other way is wrong: " + what);
+            assert.ok(!q.answer.ok([65, 65]), "the same key twice is wrong: " + what); break;
+          case "stepskip":
+            assert.strictEqual(Math.abs(p[1] - p[0]), q.answer === "step" ? 1 : 2, what); break;
+          case "playstep":
+            assert.strictEqual(q.lit[0], Q.midiAt(p[0]), what);
+            assert.strictEqual(q.example[0], Q.midiAt(p[1]), what);
+            assert.ok(Q.isWhite(q.example[0]), what);
+            assert.ok(!q.answer.ok([q.lit[0]]), "the lit key isn't the answer: " + what); break;
+          case "group":
+            assert.ok(!Q.isWhite(q.example[0]) && Q.groupOf(q.example[0]) === want, what);
+            assert.ok(!q.answer.ok([60]), "a white key is wrong: " + what); break;
+          case "whichgroup":
+            assert.strictEqual(Q.groupOf(q.lit[0]), q.answer, what); break;
+          case "findname":
+            assert.strictEqual(Q.nameOf(q.example[0]), want, what);
+            Q.whites().forEach(function (m) { assert.strictEqual(q.answer.ok([m]), Q.nameOf(m) === want, what); }); break;
+          case "namekey":
+            assert.strictEqual(Q.nameOf(q.lit[0]), q.answer, what); break;
+          case "middlec":
+            assert.ok(q.answer.ok([60]) && !q.answer.ok([72]), what); break;
+          case "halfwhole":
+            assert.strictEqual(q.lit[1] - q.lit[0], q.answer === "half" ? 1 : 2, what); break;
+          case "playhalf":
+            assert.strictEqual(q.example[0] - q.lit[0], (want.indexOf("whole") === 0 ? 2 : 1) * (want.indexOf("up") > 0 ? 1 : -1), what); break;
+        }
+      }
+    });
+  });
+});
+
+test("every notes lesson asks only kinds of question that exist, about names it has taught", function () {
+  L.LESSONS.filter(function (l) { return l.kind === "notes"; }).forEach(function (lesson) {
+    lesson.questions.forEach(function (k) { Q.wants(k, lesson.names); });
+    lesson.newNames.forEach(function (n) { assert.ok(lesson.names.indexOf(n) >= 0, lesson.id + ": " + n); });
+    if (lesson.questions.indexOf("namekey") >= 0 || lesson.questions.indexOf("findname") >= 0) assert.ok(lesson.names.length, lesson.id);
+    lesson.learn.forEach(function (page) {
+      var ex = page.example;
+      if (!ex) return;
+      (ex.staff || []).forEach(function (p) { var m = Q.midiAt(p); assert.ok(m >= Q.LOW && m <= Q.HIGH, lesson.id + ": staff note on the piano"); });
+      (ex.show || []).forEach(function (keys) { keys.forEach(function (m) { assert.ok(m >= Q.LOW && m <= Q.HIGH, lesson.id); }); });
+      if (ex.play) assert.ok(ex.staff && ex.staff.length && ex.piano, lesson.id + ": Show me plays staff notes on the piano");
+    });
   });
 });
 

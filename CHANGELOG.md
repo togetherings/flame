@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.3.0
+
+- **The staff and the keyboard**, the second unit (DESIGN.md), in English and French: lines and spaces; up and down;
+  steps and skips; black keys in twos and threes; C, D, and E (and middle C); F, G, A, and B; half steps and whole
+  steps (and which path to take next: treble or bass clef); a review. A staff above a piano: **Show me** plays the
+  staff's notes on both, keys played show on the staff, and questions are answered with buttons or on the piano (the
+  screen's, or the computer keyboard).
+- **Fewer questions in the rhythm lessons:** Practise is one question and one rhythm (lesson 1: two rhythms), and
+  the check two questions and three rhythms (lesson 1: four rhythms). The review's check is unchanged.
+- **More leeway letting go of long notes:** a long note counts once it's held into its last beat (a half note past
+  its first beat, a whole note past its third), less 150 ms, since learners let go early to be ready for the next note.
+- **Fixed:** the rhythm review could ask how long a rest lasts in a bar with no rests. A question's bar now always
+  comes from a rhythm that has what it asks about.
+
 ## 0.2.0
 
 - **The rhythm unit**, the first of the new plan (DESIGN.md): nine lessons (keep the beat; quarter notes and bars;

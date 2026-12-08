@@ -82,8 +82,8 @@
       note is long enough that letting go too soon counts (2 beats or more, from the lesson on half notes).
       presses: [{down, up}] (up null if still held). `delay` (the device's, from the count-in) is taken off
       each press.
-      Each note takes the nearest press within the window that no note has taken. A held note must be held
-      for at least 3/4 of its length. Presses left over are extra, and each takes a note away, so tapping all
+      Each note takes the nearest press within the window that no note has taken. A held note (hold: true)
+      must be held until its holdUntil (see holdUntil below), or 3/4 of its length if none is given. Presses left over are extra, and each takes a note away, so tapping all
       the time doesn't pass (taps during rests are extra too).
       Returns {results: ["ok" | "miss" | "short"], hits, extra, score (0 to 1)}. */
   function judge(notesMs, presses, delay, most) {
@@ -99,13 +99,21 @@
       if (best < 0) return "miss";
       used[best] = true;
       var up = presses[best].up;
-      if (n.hold && up !== null && up - delay < n.at + (n.end - n.at) * 0.75) return "short";
+      var until = n.holdUntil !== undefined ? n.holdUntil : n.at + (n.end - n.at) * 0.75;
+      if (n.hold && up !== null && up - delay < until) return "short";
       return "ok";
     });
     var hits = results.filter(function (r) { return r === "ok"; }).length;
     var extra = used.filter(function (u) { return !u; }).length;
     return { results: results, hits: hits, extra: extra,
       score: notesMs.length ? Math.max(0, hits - extra) / notesMs.length : 0 };
+  }
+
+  /** How long a long note must be held (ms on the clock its start is on): into its last beat, less `grace` ms,
+      since learners let go early to be ready for the next note, and screens and keyboards add delay. A half
+      note must be held past its first beat, a whole note past its third. */
+  function holdUntil(at, beats, beatMs, grace) {
+    return at + (beats - 1) * beatMs - (grace === undefined ? 150 : grace);
   }
 
   // ---- Making rhythms for a lesson
@@ -140,8 +148,9 @@
   }
 
   /** A rhythm of `count` bars for a lesson: {groups, beats, must, tie}. It has at least one of the `must`
-      groups (what the lesson teaches), at least one note, and with `tie`, a note tied over the bar line. */
-  function makeRhythm(spec, count, random) {
+      groups (what the lesson teaches), and with `tie`, a note tied over the bar line. It has at least one note,
+      unless `silent` (a bar for a question may be a whole rest). */
+  function makeRhythm(spec, count, random, silent) {
     for (var tries = 0; tries < 500; tries++) {
       var bars = [];
       for (var i = 0; i < count; i++) bars.push(makeBar(spec.groups, spec.beats, random));
@@ -153,9 +162,26 @@
       var flat = [].concat.apply([], bars).join(" ");
       var has = !spec.must || spec.must.some(function (g) { return (" " + flat + " ").indexOf(" " + GROUPS[g].join(" ") + " ") >= 0; });
       if (spec.tie) has = has || flat.indexOf("-") >= 0;
-      if (has && notes(bars).length) return bars;
+      if (has && (silent || notes(bars).length)) return bars;
     }
     throw new Error("no rhythm for " + JSON.stringify(spec));
+  }
+
+  /** One bar with `value` in it (a note or rest code), from whichever of `specs` (a lesson's rhythm, or a
+      list of them) has a group that uses it: {bars, spec, at (where the value is)}. */
+  function barWith(specs, value, random) {
+    var list = (Array.isArray(specs) ? specs : [specs]).filter(function (s) {
+      return s.groups.some(function (g) { return GROUPS[g].indexOf(value) >= 0; });
+    });
+    if (!list.length) throw new Error("no rhythm uses " + value);
+    var spec = list[Math.floor(random() * list.length)];
+    var group = spec.groups.filter(function (g) { return GROUPS[g].indexOf(value) >= 0; })[0];
+    var must = {};
+    Object.keys(spec).forEach(function (k) { must[k] = spec[k]; });
+    must.must = [group];
+    must.tie = false;
+    var bars = makeRhythm(must, 1, random, true);
+    return { bars: bars, spec: spec, at: bars[0].indexOf(value) };
   }
 
   /** A random number generator from a seed (for tests that need the same rhythms every time). */
@@ -171,7 +197,8 @@
   }
 
   var Rhythm = { BEATS: BEATS, GROUPS: GROUPS, symbol: symbol, barBeats: barBeats, toAbc: toAbc, symbols: symbols,
-    notes: notes, window: window, judge: judge, makeBar: makeBar, makeRhythm: makeRhythm, seeded: seeded };
+    notes: notes, window: window, judge: judge, holdUntil: holdUntil, makeBar: makeBar, makeRhythm: makeRhythm,
+    barWith: barWith, seeded: seeded };
   if (typeof module !== "undefined" && module.exports) module.exports = Rhythm;
   else root.FlameRhythm = Rhythm;
 })(this);

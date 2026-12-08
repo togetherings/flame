@@ -10,6 +10,7 @@ opens and fits a phone, every word can be read in both themes, the play steps in
 work, and plays lessons through Learn, Try, and Check. It fails on any error or warning in the browser.
 """
 import argparse
+import json
 import os
 import sys
 
@@ -85,6 +86,9 @@ def check_languages(page, base, shots):
         page.set_viewport_size({"width": 1100, "height": 900})
 
 
+server_for_theme = None
+
+
 def check_themes(page, base, shots):
     """Every word on a Learn page and on a question stands out from what's behind it (4.5:1), in both themes."""
     for theme in ("light", "dark"):
@@ -97,6 +101,13 @@ def check_themes(page, base, shots):
         frame.wait_for_function(ITEM_READY)
         bad += frame.evaluate(CONTRAST)
         shot(page, shots, "check-%s" % theme)
+        frame = testing.open_game(page, server_for_theme("staff-7"))
+        frame.evaluate("document.documentElement.setAttribute('data-theme', %r)" % theme)
+        frame.wait_for_selector("#learn:not([hidden])")
+        frame.click("#learn-skip")
+        frame.wait_for_function("document.querySelector('#piano .key.lit') !== null")
+        bad += frame.evaluate(CONTRAST)
+        shot(page, shots, "staff-check-%s" % theme)
         assert not bad, "%s theme: hard to read: %s" % (theme, ", ".join(bad))
 
 
@@ -130,14 +141,14 @@ def learn_and_try(page, server_for, shots):
     assert game.text("#marks").count("✗") == 8
     shot(page, shots, "try-missed")
     game.click("#again-tap")
-    for _ in range(3):
+    for _ in range(2):                 # Try: two rhythms (the first again, then the second)
         said = kolibri_play.do_item(game)
         assert "8 of 8 notes right" in said, said
     assert game.wait_for("document.getElementById('go-on').textContent === 'Start the check'")
     game.click("#go-on")
     game.wait_for(ITEM_READY)
     assert "Check" in game.text("#phase")
-    for _ in range(5):
+    for _ in range(4):                 # Check: four rhythms
         kolibri_play.do_item(game)
     game.wait_for(DONE)
     assert "100%" in game.text("#result"), game.text("#result")
@@ -157,6 +168,70 @@ def check_lessons(page, server_for, shots, lessons):
         game.wait_for(DONE)
         assert "100%" in game.text("#result"), "%s: %s" % (lesson, game.text("#result"))
         shot(page, shots, "done-%s" % lesson)
+
+
+def staff_lesson(page, server_for, shots):
+    """Lines and spaces the whole way: the Learn pages (the piano drawing what's played on the staff), Try (a
+    wrong answer, a hint, then the right one), and a check at 100%."""
+    game = open_lesson(page, server_for, "staff-1")
+    game.wait_for("!document.getElementById('learn').hidden")
+    assert game.frame.locator("#learn-music svg").count() == 1, "a staff on the first page"
+    while game.js("document.getElementById('learn-next').textContent") != "Practise":
+        game.click("#learn-next")
+    assert game.js("!document.getElementById('piano').hidden"), "the last page has a piano"
+    game.click("#piano .key[data-midi='67']")                       # G4: the second line
+    assert "G" in game.js("document.getElementById('learn-music').getAttribute('data-abc')"), "the key shows on the staff"
+    game.click("#piano .key[data-midi='61']")                       # a black key: none yet
+    shot(page, shots, "staff-mirror")
+    game.click("#learn-next")
+    game.wait_for(ITEM_READY)
+    assert "Practise" in game.text("#phase")
+    want = game.js("document.getElementById('music').getAttribute('data-answer')")
+    game.click("#answers button.answer:not([data-answer='%s'])" % want)
+    game.wait_for("document.getElementById('feedback').textContent.indexOf('Not quite') === 0")
+    assert game.js("document.querySelector('#answers button.answer[disabled]') !== null"), "the wrong answer is crossed off"
+    game.click("#answers button.answer[data-answer='%s']" % want)
+    game.wait_for("document.getElementById('feedback').textContent === 'Right!'")
+    game.page.wait_for_timeout(900)
+    for _ in range(2):
+        kolibri_play.do_item(game)
+    assert game.wait_for("document.getElementById('go-on').textContent === 'Start the check'")
+    game.click("#go-on")
+    for _ in range(6):
+        said = kolibri_play.do_item(game)
+        assert said == "Right!", said
+    game.wait_for(DONE)
+    assert "100%" in game.text("#result"), game.text("#result")
+    assert game.text("#next-name") == "Next lesson: Up and down", game.text("#next-name")
+
+
+def wrong_key(page, server_for, shots):
+    """A question answered on the piano, wrong in the check: the right key is marked ✓."""
+    game = open_lesson(page, server_for, "staff-5")
+    game.click("#learn-skip")
+    game.wait_for(ITEM_READY)
+    while not game.js("document.getElementById('music').hasAttribute('data-play')"):
+        kolibri_play.do_item(game)
+        game.wait_for(ITEM_READY)
+    right = json.loads(game.js("document.getElementById('music').getAttribute('data-play')"))[0]
+    game.click("#piano .key[data-midi='%d']" % (right + 2 if right < 75 else right - 2))
+    game.wait_for("document.getElementById('feedback').textContent !== ''")
+    assert game.text("#feedback") == "Not quite. The right key is marked ✓.", game.text("#feedback")
+    assert game.js("document.querySelectorAll('#piano .key.good').length") >= 1
+    shot(page, shots, "staff-wrong-key")
+
+
+def show_me(page, server_for, shots):
+    """Show me lights the keys, and the staff's notes in turn."""
+    game = open_lesson(page, server_for, "staff-7")
+    game.wait_for("!document.getElementById('learn').hidden")
+    game.click("#show-me")
+    assert game.wait_for("document.querySelectorAll('#piano .key.lit').length === 2", 5), "two keys lit together"
+    for _ in range(3):
+        game.click("#learn-next")
+    game.click("#show-me")
+    assert game.wait_for("document.querySelector('#learn-music .abcjs-note.now') !== null", 5), "a staff note lit"
+    shot(page, shots, "staff-show-me")
 
 
 def check_mouse_on_button(page, server_for):
@@ -205,6 +280,18 @@ def check_french(page, server_for, shots):
     game.wait_for("!document.getElementById('learn').hidden")
     assert "croche" in game.text("#learn-text"), game.text("#learn-text")
     shot(page, shots, "learn-fr")
+    game = open_lesson(page, server_for, "staff-6", lang="fr")
+    game.wait_for("!document.getElementById('learn').hidden")
+    assert game.text("#piano .key[data-midi='60']") == "Q", "AZERTY letters on the piano"
+    game.click("#learn-skip")
+    while True:                        # until a question names a key
+        game.wait_for(ITEM_READY)
+        if game.js("document.querySelector('#answers button.answer') !== null"):
+            break
+        kolibri_play.do_item(game)
+    names = game.frame.eval_on_selector_all("#answers button.answer", "bs => bs.map(b => b.textContent)")
+    assert names == ["do", "ré", "mi", "fa", "sol", "la", "si"], names
+    shot(page, shots, "staff-fr")
 
 
 def main():
@@ -228,9 +315,16 @@ def main():
             errors = testing.watch(context)
             page = context.new_page()
             base, shots = server_for("rhythm-3"), args.screenshots
+            global server_for_theme
+            server_for_theme = server_for
             parts = [
                 ("languages", lambda: check_languages(page, base, shots)),
                 ("themes", lambda: check_themes(page, base, shots)),
+                ("staff", lambda: staff_lesson(page, server_for, shots)),
+                ("wrong-key", lambda: wrong_key(page, server_for, shots)),
+                ("show-me", lambda: show_me(page, server_for, shots)),
+                ("staff-checks", lambda: check_lessons(page, server_for, shots,
+                                                       ["staff-2", "staff-3", "staff-4", "staff-5", "staff-6", "staff-7", "staff-r"])),
                 ("play-steps", lambda: testing.play_steps(page, server_for("rhythm-2"), ROOT, shots=shots)),
                 ("learn-and-try", lambda: learn_and_try(page, server_for, shots)),
                 ("lessons", lambda: check_lessons(page, server_for, shots,

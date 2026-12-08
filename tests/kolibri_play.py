@@ -13,6 +13,8 @@ When the first visit passes a round, Kolibri puts its own "Resource completed" w
 the game: finish the round last, and read what you need before then.
 """
 
+import json
+
 # Taps a rhythm perfectly: Space on each count-in click and on each note, held to just before the note ends.
 # It reads when each note is due from #work's data-notes and data-count-in, which the game writes when a
 # rhythm starts. Key events made here have the time they're made as their timeStamp, as real ones do.
@@ -30,8 +32,9 @@ AUTOPLAY = """(() => {
   return notes.length;
 })()"""
 
-ITEM_READY = ("!document.getElementById('work').hidden && ("
+ITEM_READY = ("!document.getElementById('work').hidden && document.getElementById('feedback').textContent === '' && ("
               "document.querySelector('#answers button.answer:not([disabled])') !== null || "
+              "document.getElementById('music').hasAttribute('data-play') || "
               "!document.getElementById('tap-start').hidden)")
 AFTER = "!document.getElementById('after').hidden"
 DONE = "!document.getElementById('done').hidden"
@@ -49,8 +52,13 @@ def do_item(game):
         game.js("document.getElementById('work').removeAttribute('data-notes')")
         game.click("#go-on")
         return said
-    want = game.js("document.getElementById('music').getAttribute('data-answer')")
-    game.click("#answers button.answer[data-answer='%s']" % want)
+    keys = game.js("document.getElementById('music').getAttribute('data-play')")
+    if keys:                          # a question answered on the piano: tap the keys that answer it
+        for midi in json.loads(keys):
+            game.click("#piano .key[data-midi='%d']" % midi)
+    else:
+        want = game.js("document.getElementById('music').getAttribute('data-answer')")
+        game.click("#answers button.answer[data-answer='%s']" % want)
     game.wait_for("document.getElementById('feedback').textContent !== ''")
     said = game.text("#feedback")
     game.page.wait_for_timeout(900)

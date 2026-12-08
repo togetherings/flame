@@ -4,10 +4,13 @@
 
    A lesson, like LIT's: Learn (short pages, each with an example to listen to), then Try (practice with help,
    not scored), then Check (scored: questions right, and how much of each rhythm was tapped right; 80% passes).
-   js/lessons.js has the lessons, js/rhythm.js makes and judges rhythms, DESIGN.md the plan. */
+   Two kinds of lesson: rhythm (Learn examples to listen to, rhythms to tap, questions about beats) and notes
+   (the staff and the keyboard: a staff above a piano, questions answered with buttons or on the piano).
+   js/lessons.js has the lessons, js/rhythm.js makes and judges rhythms, js/staffq.js makes the notes lessons'
+   questions, DESIGN.md has the plan. */
 (function () {
   "use strict";
-  var R = window.FlameRhythm, M = window.FlameMusic, Sound = window.FlameSound, t = EduGame.t;
+  var R = window.FlameRhythm, M = window.FlameMusic, Q = window.FlameStaffQ, Sound = window.FlameSound, t = EduGame.t;
   var LESSONS = window.FlameLessons.LESSONS, find = window.FlameLessons.find;
   var $ = function (id) { return document.getElementById(id); };
   var PASS = 80, KNOWN = 90, TONE = 72;          // the note a tap sounds: C5
@@ -17,7 +20,13 @@
   var delay = 0;                     // the device's delay, measured on each count-in (ms)
   var playing = null;                // the rhythm playing now: {notes, presses, ...}
 
+  var showing = [];                  // Show me's timers, so a new page can stop them
+
   EduGame.addHelpOption();           // Options: Help - Until I know it / Always / Never
+
+  var piano = window.FlamePiano.create($("piano"), { onNote: function (midi) { pianoNote(midi); } });
+  var RHYTHM_ITEMS = { tap: true, bar: true, value: true };
+  function notesLesson() { return !!lesson && lesson.kind === "notes"; }
 
   function screen(name) {
     ["learn", "work", "done"].forEach(function (id) { $(id).hidden = id !== name; });
@@ -71,20 +80,33 @@
   }
 
   // ---- Drawing: ABC notation, drawn by abcjs
-  function draw(el, abc, label) {
+  function draw(el, abc, label, width) {
     el.textContent = "";
     var holder = document.createElement("div");
     el.appendChild(holder);
     // Laid out narrow and then scaled up to fill the box, so notes are big; busy rhythms get more room.
     var count = (abc.split("\n").slice(-2)[0].match(/[Bz]/g) || []).length;
     window.ABCJS.renderAbc(holder, abc, {
-      add_classes: true, staffwidth: Math.max(230, 30 * count), scale: 1, paddingtop: 6, paddingbottom: 6, paddingleft: 0,
+      add_classes: true, staffwidth: width || Math.max(230, 30 * count), scale: 1, paddingtop: 6, paddingbottom: 6, paddingleft: 0,
       paddingright: 0, responsive: "resize", selectTypes: false
     });
     el.setAttribute("role", "img");
     el.setAttribute("aria-label", label);
     el.setAttribute("data-abc", abc);
   }
+  /** A staff with no clef and notes at staff positions (0 is the bottom line), drawn at the treble clef's notes;
+      labels (a word or a number for each note) go above them, as ABC annotations. */
+  function drawStaff(el, positions, labels, label) {
+    var body = positions.map(function (p, i) {
+      var l = labels && labels[i] !== undefined ? labels[i] : null;
+      var text = l === null ? "" : '"^' + (String(l).indexOf(".") > 0 ? t(l) : l).replace(/"/g, "") + '"';
+      return text + M.abc(M.atPosition(p, "treble"));
+    });
+    draw(el, "X:1\nM:none\nL:1/1\n%%stretchlast 1\nK:C clef=none\nx " + (body.join(" ") || "x") + " x\n",
+      label || t(positions.length === 1 ? "music.staff_one" : positions.length ? "music.staff_notes" : "music.staff"),
+      130 + 30 * positions.length);       // narrow, so it scales up: notes on a staff need to be big to read
+  }
+  function noteEls(el) { return el.querySelectorAll(".abcjs-note"); }
   function symbolEls(el) { return el.querySelectorAll(".abcjs-note, .abcjs-rest"); }
   function mark(el, index, cls, on) {
     var s = symbolEls(el)[index];
@@ -111,10 +133,20 @@
     var best = results[lesson.id];
     $("learn-best").textContent = best ? t(passed(lesson.id) ? "best_passed" : "best_short", { score: best.score }) : "";
     rich($("learn-text"), t(pg.text));
-    $("learn-example").hidden = !pg.example;
-    if (pg.example) {
-      draw($("learn-music"), R.toAbc(pg.example.bars, pg.example.meter), t("music.rhythm"));
-      $("learn-count").textContent = "";
+    var ex = pg.example;
+    $("learn-example").hidden = !ex;
+    $("listen").hidden = !(ex && ex.bars);
+    $("show-me").hidden = !(ex && (ex.play || ex.show));
+    $("learn-count").textContent = "";
+    $("learn-music").textContent = "";
+    piano.hide();
+    if (ex && ex.bars) draw($("learn-music"), R.toAbc(ex.bars, ex.meter), t("music.rhythm"));
+    else if (ex) {
+      if (ex.staff) drawStaff($("learn-music"), ex.staff, ex.labels);
+      if (ex.piano) {
+        $("learn-piano-slot").appendChild($("piano"));
+        piano.show(60, { fixed: true });
+      }
     }
     $("learn-back").hidden = p === 0;
     $("learn-next").textContent = t(p === lesson.learn.length - 1 ? "start_try" : "next_page");
@@ -126,6 +158,29 @@
     if (page < lesson.learn.length - 1) showLearn(page + 1, true); else startTry();
   });
   $("learn-skip").addEventListener("click", startCheck);
+  // Show me: plays the staff's notes in turn, each lit on the staff and on the piano, or lights groups of keys.
+  $("show-me").addEventListener("click", function () {
+    var ex = lesson.learn[page].example, steps = [];
+    stopShowing();
+    if (ex.play) ex.staff.forEach(function (p, i) { steps.push({ note: i, keys: [Q.midiAt(p)] }); });
+    else ex.show.forEach(function (keys) { steps.push({ keys: keys }); });
+    steps.forEach(function (step, k) {
+      showing.push(setTimeout(function () {
+        Array.prototype.forEach.call(noteEls($("learn-music")), function (el, i) { el.classList.toggle("now", i === step.note); });
+        piano.light(step.keys);
+        step.keys.forEach(function (m) { piano.flash(m, 0.6); });
+      }, k * 900));
+    });
+    showing.push(setTimeout(function () {
+      Array.prototype.forEach.call(noteEls($("learn-music")), function (el) { el.classList.remove("now"); });
+      piano.light([]);
+    }, steps.length * 900 + 300));
+  });
+  function stopShowing() {
+    showing.forEach(clearTimeout);
+    showing = [];
+  }
+
   $("listen").addEventListener("click", function () {
     var ex = lesson.learn[page].example;
     play({ bars: ex.bars, meter: ex.meter, bpm: ex.bpm, clicksOnly: ex.clicksOnly }, $("learn-music"), $("learn-count"), false);
@@ -148,13 +203,9 @@
     return { kind: "bar", bars: [bar], answer: wanted, options: [s.beats - 1, s.beats, s.beats + 1, s.beats + 2] };
   }
   // How many beats one note or rest lasts.
+  // The bar comes from a rhythm that uses the value (a review mixes rhythms, and not all of them have rests).
   function valueItem(i, value) {
-    var s = specFor(i), bars;
-    for (var tries = 0; tries < 200; tries++) {
-      bars = R.makeRhythm(s, 1, Math.random);
-      if (bars[0].indexOf(value) >= 0) break;
-    }
-    var where = bars[0].indexOf(value);
+    var made = R.barWith(lesson.rhythm, value, Math.random), bars = made.bars, s = made.spec, where = made.at;
     var b = R.BEATS[value];
     var choices = [0.5, 1, 1.5, 2, 3, 4].filter(function (x) { return knownBeats().indexOf(x) >= 0 || x === b; });
     while (choices.length > 4) {       // keep the answer and the three nearest it
@@ -190,6 +241,16 @@
     });
     return out;
   }
+  // A notes lesson's questions: kinds from a balanced deck, and each kind's answers from a balanced deck too.
+  function noteQuestions(count) {
+    var kinds = deck(lesson.questions, count), decks = {}, used = {};
+    lesson.questions.forEach(function (k) {
+      var names = k === "findname" || k === "namekey" ? (lesson.newNames.length ? lesson.newNames : lesson.names) : lesson.names;
+      decks[k] = deck(Q.wants(k, names), count);
+      used[k] = 0;
+    });
+    return kinds.map(function (k) { return Q.make(k, decks[k][used[k]++], Math.random, lesson.names); });
+  }
   // Questions and tapping in turns: question, tapping, question, tapping...
   function mix(qs, taps) {
     var out = [];
@@ -203,17 +264,20 @@
   // ---- Try and Check
   function startTry() {
     phase = "try";
-    var qs = lesson.questions.length ? questions(2) : [];
-    var taps = [tapItem(0), tapItem(1)];
-    if (!qs.length) taps.push(tapItem(2));
-    begin(mix(qs, taps));
+    if (notesLesson()) return begin(noteQuestions(lesson.practise.questions));
+    var taps = [];
+    for (var i = 0; i < lesson.practise.taps; i++) taps.push(tapItem(i));
+    begin(mix(questions(lesson.practise.questions), taps));
   }
   function startCheck() {
     stop();
     phase = "check";
-    var taps = [];
-    for (var i = 0; i < lesson.check.taps; i++) taps.push(tapItem(i));
-    var list = mix(questions(lesson.check.questions), taps);
+    var taps = [], list;
+    if (notesLesson()) list = noteQuestions(lesson.check.questions);
+    else {
+      for (var i = 0; i < lesson.check.taps; i++) taps.push(tapItem(i));
+      list = mix(questions(lesson.check.questions), taps);
+    }
     EduGame.start({ board: lesson.id }).then(function () { begin(list); });
   }
   function begin(list) {
@@ -236,7 +300,13 @@
     $("count").textContent = "";
     $("after").hidden = true;
     $("tap-box").hidden = item.kind !== "tap";
-    if (item.kind === "tap") showTap(); else showQuestion();
+    if (notesLesson() && lesson.piano) {
+      $("work-piano-slot").appendChild($("piano"));
+      piano.show(60, { fixed: true });
+    } else piano.hide();
+    if (item.kind === "tap") showTap();
+    else if (RHYTHM_ITEMS[item.kind]) showQuestion();
+    else showNoteQuestion();
     focus($("question"));
   }
 
@@ -267,17 +337,83 @@
 
   function answer(value, button) {
     if (item.done) return;
-    var ok = value === item.answer;
+    var rhythm = !!RHYTHM_ITEMS[item.kind];
+    var ok = rhythm ? value === item.answer : Q.right(item, value);
     if (phase === "try" && !ok) {        // Try: say so, and let them try again
       button.disabled = true;
-      say(t("try_again", { hint: t(item.kind === "bar" ? "hint.bar" : "hint.value") }), "bad");
+      say(t("try_again", { hint: t(rhythm ? (item.kind === "bar" ? "hint.bar" : "hint.value") : "hint." + item.kind) }), "bad");
       return;
     }
     item.done = true;
     if (ok) points += 1;
-    say(ok ? t("right") : t("wrong", { answer: beatsText(item.answer) }), ok ? "good" : "bad");
-    setTimeout(advance, ok ? 700 : 1600);
+    say(ok ? t("right") : rhythm ? t("wrong", { answer: beatsText(item.answer) }) : t("wrong_answer", { answer: optionText(item, item.answer) }), ok ? "good" : "bad");
+    setTimeout(advance, ok ? 700 : 1800);
   }
+  // ---- The notes lessons' questions
+  function questionText(q) {
+    switch (q.kind) {
+      case "whichline": return t(q.say === "line" ? "q.whichline_line" : "q.whichline_space");
+      case "group": return t(q.say === 2 ? "q.group_two" : "q.group_three");
+      case "findname": return t("q.findname", { name: t("note." + q.say) });
+      case "playhalf": return t("q.playhalf." + q.say);
+      default: return t("q." + q.kind);
+    }
+  }
+  function optionText(q, o) {
+    if (q.kind === "whichgroup") return t(o === 2 ? "a.two" : "a.three");
+    if (q.kind === "namekey") return t("note." + o);
+    if (typeof o === "number") return String(o);
+    return t("a." + o);
+  }
+  function showNoteQuestion() {
+    var q = item;
+    q.played = [];
+    $("question").textContent = questionText(q);
+    if (q.positions) drawStaff($("music"), q.positions);
+    else { $("music").textContent = ""; $("music").removeAttribute("data-abc"); }
+    piano.clearAll();
+    piano.light(q.lit || []);
+    $("hint").textContent = helpOn() ? t("hint." + q.kind) : "";
+    (q.options || []).forEach(function (o, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "answer";
+      b.setAttribute("data-answer", String(o));
+      b.setAttribute("data-number", String(i + 1));
+      b.textContent = optionText(q, o);
+      b.addEventListener("click", function () { answer(o, b); });
+      $("answers").appendChild(b);
+    });
+    // For the tests: the right button, or keys that answer it.
+    if (q.options) { $("music").setAttribute("data-answer", String(q.answer)); $("music").removeAttribute("data-play"); }
+    else { $("music").setAttribute("data-play", JSON.stringify(q.example)); $("music").removeAttribute("data-answer"); }
+  }
+
+  /** A note played on the piano: shown on the staff on a Learn page that mirrors, or an answer. */
+  function pianoNote(midi) {
+    if (phase === "learn") {
+      var ex = lesson.learn[page].example;
+      if (!ex || !ex.mirror) return;
+      for (var p = -2; p <= 10; p++) if (Q.midiAt(p) === midi) drawStaff($("learn-music"), [p]);
+      if (!Q.isWhite(midi)) drawStaff($("learn-music"), []);   // black keys come later (sharps and flats)
+      return;
+    }
+    if ($("work").hidden || !item || item.done || !item.answer || !item.answer.ok) return;
+    item.played.push(midi);
+    if (item.played.length < item.answer.notes) return;
+    var ok = item.answer.ok(item.played);
+    item.played = [];
+    if (phase === "try" && !ok) {
+      say(t("try_again", { hint: t("hint." + item.kind) }), "bad");
+      return;
+    }
+    item.done = true;
+    if (ok) points += 1;
+    else piano.light(item.example, "good");                   // the right key, lit
+    say(ok ? t("right") : t("wrong_key"), ok ? "good" : "bad");
+    setTimeout(advance, ok ? 700 : 2000);
+  }
+
   function say(text, kind) {
     $("feedback").textContent = text;
     $("feedback").className = "feedback " + (kind || "");
@@ -321,7 +457,9 @@
       tapping: tapping, musicEl: musicEl, countEl: countEl, ms: ms, beatsPerBar: beatsPerBar, syms: syms,
       start: start, end: start + total * ms, countIn: [], presses: [], shown: null, halves: lesson.counting === "halves",
       notesMs: notes.map(function (nt) {
-        return { at: start + nt.at * ms, end: start + (nt.at + nt.beats) * ms, hold: !!lesson.hold && nt.beats >= 2, symbols: nt.symbols };
+        var at = start + nt.at * ms;
+        return { at: at, end: at + nt.beats * ms, hold: !!lesson.hold && nt.beats >= 2, holdUntil: R.holdUntil(at, nt.beats, ms),
+          symbols: nt.symbols };
       })
     };
     for (var c = 0; c < beatsPerBar; c++) playing.countIn.push(t0 + c * ms);
@@ -333,6 +471,7 @@
   }
 
   function stop() {
+    stopShowing();
     if (playing && playing.release) playing.release();
     playing = null;
   }
@@ -502,6 +641,11 @@
     { label: "keys.k_hold", does: "keys.t_hold" },
     { help: true }
   ] });
+  EduGame.addKeys({ id: "piano", title: "keys.piano", when: function () { return piano.active; }, keys: [
+    { label: "keys.k_white", does: "keys.t_white" },
+    { label: "keys.k_black", does: "keys.t_black" },
+    { help: true }
+  ] });
   EduGame.addKeys({ id: "answers", title: "keys.answers_title", when: function () { return !$("work").hidden && !!item && item.kind !== "tap"; }, keys: [
     { label: "keys.k_answers", does: "keys.t_answers" },
     { help: true }
@@ -515,6 +659,8 @@
   // The learner chose another language in Options: redo the words made here.
   EduGame.on("languagechange", function () {
     $("lesson-title").textContent = t(lesson.name);
+    piano.relabel();
+    if (!$("work").hidden && item && !RHYTHM_ITEMS[item.kind] && !item.done) showNoteQuestion();
     if (!$("learn").hidden) return showLearn(page);
     if (!$("done").hidden) return showDone();
     $("phase").textContent = t(phase === "try" ? "phase.try" : "phase.check");
