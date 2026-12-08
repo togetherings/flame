@@ -26,7 +26,17 @@ it; 80% in the check passes. On the website, a menu lists them.
 8. **Dotted quarter notes and ties.**
 9. **Review: rhythm.**
 
-[DESIGN.md](DESIGN.md) has the plan for the lessons to come (the staff and the keyboard, treble and bass clefs,
+**The staff and the keyboard**
+1. **Lines and spaces.**
+2. **Up and down:** higher on the staff, further right on the piano.
+3. **Steps and skips.**
+4. **Black keys in twos and threes.**
+5. **C, D, and E,** and middle C.
+6. **F, G, A, and B.**
+7. **Half steps and whole steps,** and which path to take next.
+8. **Review: the staff and the keyboard.**
+
+[DESIGN.md](DESIGN.md) has the plan for the lessons to come (treble and bass clefs, playing, sharps and flats,
 keys), the standards the game uses (ABC notation, MIDI note numbers), and how the computer keyboard plays like a
 piano.
 

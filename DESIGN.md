@@ -171,16 +171,17 @@ data is in `js/lessons.js`.
 ### Rhythm (everyone, first) — built in 0.2.0
 
 On a one-line percussion staff (ABC `clef=perc stafflines=1`). Rhythms are tapped: Space, the big Tap button, or
-any letter key of the piano rows. From `rhythm-3` on, notes of two beats or more must be held for at least 3/4 of
-their length. Each rhythm is two bars, made at random from what the lesson has taught (`js/rhythm.js`): halves and
+any letter key of the piano rows. From `rhythm-3` on, notes of two beats or more must be held into their last beat
+(less 150 ms of leeway: a half note past its first beat, a whole note past its third), since learners let go early
+to be ready for the next note. Each rhythm is two bars, made at random from what the lesson has taught (`js/rhythm.js`): halves and
 longer start on a strong beat, and every rhythm has at least one of the lesson's new note or rest. A tapped note sounds
 while it's held.
 
 - **Learn:** two or three pages, each with an example to **Listen** to (a bar of clicks to count in, then the
   rhythm, with each note lit as it plays and the count shown).
-- **Try:** two questions and two rhythms (rhythm 1: three rhythms). A wrong answer gets a hint and another go; a
+- **Try:** one question and one rhythm (rhythm 1: two rhythms). A wrong answer gets a hint and another go; a
   rhythm can be listened to first and tried again as often as wanted.
-- **Check:** four questions and four rhythms (rhythm 1: five rhythms at different tempos; the review: four
+- **Check:** two questions and three rhythms (rhythm 1: four rhythms at different tempos; the review: four
   questions and six rhythms, with no Learn or Try). A question is a point, and a rhythm is the share of its notes
   tapped right (an extra tap takes a note away). The count shows while playing until the learner knows the lesson.
 - **Questions:** "How many beats does the note (or rest) marked ▼ last?" (an ABC annotation marks it), and "How
@@ -198,19 +199,32 @@ while it's held.
 | `rhythm-8` | Dotted quarter notes and ties | A tie joins two notes into one longer one |
 | `rhythm-r` | Review: rhythm | |
 
-### The staff and the keyboard (everyone)
+### The staff and the keyboard (everyone) — built in 0.3.0
 
-No clef yet, so no note names on the staff.
+No clef yet, so no note names on the staff. A staff sits above a piano of C4 to F5, fixed (no octave buttons, and
+no note names shown on it). A staff with no clef draws its notes where the treble clef would, so a key played lines
+up with the staff: the bottom line sounds E4, and middle C is the ledger line below. Black keys don't show on the
+staff yet (sharps and flats come later). Questions come from `js/staffq.js`.
 
-| Id | Lesson | Learn |
-|---|---|---|
-| `staff-1` | Lines and spaces | Five lines and four spaces, counted from the bottom |
-| `staff-2` | Up and down | Higher on the staff sounds higher, and is further right on the piano. Every note played on the piano shows on the staff |
-| `staff-3` | Steps and skips | Line to the next space is a step, line to line is a skip; on the piano, the next white key and the one after it |
-| `staff-4` | Black keys in twos and threes | The repeating pattern, which is how you find your place |
-| `staff-5` | The note names | C sits left of the two black keys; the white keys are C D E F G A B, then they repeat. Middle C. Then: which path is yours? |
-| `staff-6` | Half steps and whole steps | A half step is the very next key, black or white. Most neighbouring white keys are a whole step apart, with a black key between them. **E–F and B–C have no black key between them, so they're half steps**, though the staff draws every step the same |
-| `staff-r` | Review: the staff and the keyboard | |
+- **Learn:** pages with a staff, a piano, or both. **Show me** plays the staff's notes in turn, each lit on the staff
+  and on the piano, or lights groups of keys. Some pages let the learner play: each white key played shows on the
+  staff.
+- **Try:** three questions; a wrong answer gets a hint and another go. **Check:** six questions (the review: ten,
+  with no Learn or Try). Answers are buttons, or keys played on the piano (the screen's, or the computer keyboard).
+  On a wrong key in the check, the right key is marked ✓.
+
+| Id | Lesson | Learn | Questions |
+|---|---|---|---|
+| `staff-1` | Lines and spaces | Five lines and four spaces, counted from the bottom; a note sits on a line or in a space; play and see | Line or space? Which line, or which space? |
+| `staff-2` | Up and down | Higher on the staff sounds higher, and is further right on the piano | Higher or lower? Play two notes going the same way as these |
+| `staff-3` | Steps and skips | Line to the next space is a step, line to line a skip; on the piano, the next white key, or jumping one | Step or skip? The first note is lit: play the second |
+| `staff-4` | Black keys in twos and threes | The repeating pattern, which is how you find your place | Tap a black key in a group of two (or three); is the lit key in a group of two or three? |
+| `staff-5` | C, D, and E | The white keys' names; C just left of two black keys; middle C; D between them, E just right | Play a C (any octave); name the lit key; play middle C |
+| `staff-6` | F, G, A, and B | F just left of three black keys, G and A between, B just right; C to C | Play an F (and so on); name the lit key (asking about F, G, A, and B twice as often) |
+| `staff-7` | Half steps and whole steps | A half step is the very next key, black or white; a whole step has a key between. **E–F and B–C have no black key between them, so they're half steps**, though the staff draws every step the same. Then: **which path is yours?** | Half or whole step? Play a half (or whole) step up (or down) from the lit key |
+| `staff-r` | Review: the staff and the keyboard | | All of these, ten questions |
+
+The note names took two lessons, not one (C, D, and E, then F, G, A, and B), for beginners' sake.
 
 ### Treble clef and bass clef (parallel; treble is the default)
 
