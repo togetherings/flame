@@ -12,6 +12,16 @@
 - Rhythms are made at random from what each lesson taught and drawn on a one-line staff; long notes must be held;
   the count shows as they play; each tapped note sounds while it's held.
 - 0.1.x's lessons (The staff, Landmark notes, Keep the beat) are gone: the staff lessons come next, in the new plan.
+- **EduGame Kit 0.5.1:** the header's buttons are symbols (⌨ keys, ⓘ About, ⚙ Options), with a new **About** panel
+  (what FLAME is, and abcjs in its credits, in English and French) and a **text size** choice in Options; FLAME's
+  text grows with it. The website's download section is "Download FLAME" (FLAME's "Get FLAME" is gone), and the
+  website's menu is the kit's newest: text at the top of each button, its number or tick in the middle, and
+  darker edges.
+- **Colours that are easier to see:** "Right" and "wrong" in darker green and orange in the light theme (lighter in
+  the dark theme), the note playing now in a darker orange on the staff, and the note asked about in a lighter blue
+  in the dark theme.
+- **The licence is MIT**, as in LICENSE (edugame.json said CC BY 4.0), and each zip has the LICENSE file.
+- The README links to "Play it" and "Download FLAME".
 
 ## 0.1.1
 

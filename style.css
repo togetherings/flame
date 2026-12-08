@@ -4,11 +4,14 @@
    more of them: #0072B2 blue, #56B4E9 sky blue, #E69F00 orange, #CC79A7 reddish purple. Never let colour carry
    the meaning alone: add a word, a mark (✓ ✗) or a shape too. See the kit's docs/ACCESSIBILITY.md. */
 :root { --on-accent: #fff; --bg: #fbf6f1; --text: #22201e; --muted: #645c55; --accent: #b23c0b; --line: #dfcdbd; --card: #fff;
-  --key-white: #fff; --key-black: #22201e; --now: #E69F00; }
+  --key-white: #fff; --key-black: #22201e; --now: #E69F00;
+  /* High contrast where it matters: words 4.5:1, notes and marks on the staff 3:1 (edugame check notes the rest) */
+  --good-text: var(--eg-good-text, #007a58); --bad-text: var(--eg-bad-text, #b34e00); --now-note: #B87A00; --ask-note: #0072B2; }
 :root[data-theme=dark] { --on-accent: #1a1513; --bg: #1a1513; --text: #efe9e4; --muted: #b3a79e; --accent: #f08a4b; --line: #4d3d33; --card: #251e1a;
-  --key-white: #e8e2dc; --key-black: #0d0b0a; }
+  --key-white: #e8e2dc; --key-black: #0d0b0a;
+  --good-text: var(--eg-good-text, #3ccf9f); --bad-text: var(--eg-bad-text, #ff8a4c); --now-note: #E69F00; --ask-note: #56B4E9; }
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; font: 18px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--text); }
+body { margin: 0; min-height: 100vh; font: 1.125rem/1.5 system-ui, sans-serif; background: var(--bg); color: var(--text); }
 main { max-width: 34rem; margin: 0 auto; padding: 1.5rem 1rem; text-align: center; }
 [hidden] { display: none !important; }
 .muted { color: var(--muted); }
@@ -36,8 +39,8 @@ button.link { background: none; border: none; padding: 0; min-width: 0; color: v
 .music:empty { display: none; }
 .music svg { display: block; width: 100%; height: auto; }
 .music svg path, .music svg text, .music svg rect:not(.abcjs-selection) { fill: currentColor; }
-.music .now path { fill: var(--now); }
-.music .ask path { fill: #0072B2; }
+.music .now path { fill: var(--now-note); }
+.music .ask path { fill: var(--ask-note); }
 :root[data-theme=dark] .music .ask path { fill: #56B4E9; }
 .music .good path { fill: var(--eg-good); }
 .music .bad path { fill: var(--eg-bad); }
@@ -45,8 +48,8 @@ button.link { background: none; border: none; padding: 0; min-width: 0; color: v
 .answers .answer { min-width: 3.4rem; }
 .hint { color: var(--muted); font-size: .95rem; min-height: 1.4rem; }
 .feedback { min-height: 1.5rem; font-weight: 600; }
-.feedback.good { color: var(--eg-good); }
-.feedback.bad { color: var(--eg-bad); }
+.feedback.good { color: var(--good-text); }
+.feedback.bad { color: var(--bad-text); }
 .marks { font-size: 1.2rem; letter-spacing: .15rem; min-height: 1.2rem; }
 
 /* Tapping */
