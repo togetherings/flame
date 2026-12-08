@@ -2,7 +2,7 @@
   "format": 1,
   "type": "scored",
   "id": "org.togetherings.flame",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "languages": [
     "en",
     "fr"
@@ -41,12 +41,18 @@
     "boards": {
       "label": "lesson_label",
       "names": {
-        "staff": "lesson.staff",
-        "landmarks": "lesson.landmarks",
-        "beat": "lesson.beat"
+        "rhythm-1": "lesson.rhythm-1",
+        "rhythm-2": "lesson.rhythm-2",
+        "rhythm-3": "lesson.rhythm-3",
+        "rhythm-4": "lesson.rhythm-4",
+        "rhythm-5": "lesson.rhythm-5",
+        "rhythm-6": "lesson.rhythm-6",
+        "rhythm-7": "lesson.rhythm-7",
+        "rhythm-8": "lesson.rhythm-8",
+        "rhythm-r": "lesson.rhythm-r"
       },
       "total": {
-        "label": "all_lessons",
+        "label": "all_lessons_board",
         "count_label": "lessons_passed"
       }
     },
@@ -56,6 +62,80 @@
       "zero": 0
     }
   },
+  "packages": [
+    {
+      "id": "rhythm-1",
+      "title": "lesson.rhythm-1",
+      "description": "lesson.rhythm-1.about",
+      "config": {
+        "lesson": "rhythm-1"
+      }
+    },
+    {
+      "id": "rhythm-2",
+      "title": "lesson.rhythm-2",
+      "description": "lesson.rhythm-2.about",
+      "config": {
+        "lesson": "rhythm-2"
+      }
+    },
+    {
+      "id": "rhythm-3",
+      "title": "lesson.rhythm-3",
+      "description": "lesson.rhythm-3.about",
+      "config": {
+        "lesson": "rhythm-3"
+      }
+    },
+    {
+      "id": "rhythm-4",
+      "title": "lesson.rhythm-4",
+      "description": "lesson.rhythm-4.about",
+      "config": {
+        "lesson": "rhythm-4"
+      }
+    },
+    {
+      "id": "rhythm-5",
+      "title": "lesson.rhythm-5",
+      "description": "lesson.rhythm-5.about",
+      "config": {
+        "lesson": "rhythm-5"
+      }
+    },
+    {
+      "id": "rhythm-6",
+      "title": "lesson.rhythm-6",
+      "description": "lesson.rhythm-6.about",
+      "config": {
+        "lesson": "rhythm-6"
+      }
+    },
+    {
+      "id": "rhythm-7",
+      "title": "lesson.rhythm-7",
+      "description": "lesson.rhythm-7.about",
+      "config": {
+        "lesson": "rhythm-7"
+      }
+    },
+    {
+      "id": "rhythm-8",
+      "title": "lesson.rhythm-8",
+      "description": "lesson.rhythm-8.about",
+      "config": {
+        "lesson": "rhythm-8"
+      }
+    },
+    {
+      "id": "rhythm-r",
+      "title": "lesson.rhythm-r",
+      "description": "lesson.rhythm-r.about",
+      "config": {
+        "lesson": "rhythm-r"
+      }
+    }
+  ],
   "exclude": [
     "README.md",
     "CHANGELOG.md",
@@ -65,10 +145,19 @@
     "screenshots/*",
     "kolibri-screenshots/*",
     "games-page-screenshots/*",
-    "DESIGN.md"
+    "DESIGN.md",
+    "js/piano.js"
   ],
   "authors": [
     "togetherings"
   ],
-  "license": "CC-BY-4.0"
+  "license": "CC-BY-4.0",
+  "pages": {
+    "menu": {
+      "page": "menu.html",
+      "files": [
+        "menu/*"
+      ]
+    }
+  }
 }

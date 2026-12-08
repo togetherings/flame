@@ -8,41 +8,62 @@
 </head>
 <body>
   <main>
-    <!-- The lessons: each is a scoreboard of its own, with the learner's best, a tick once passed, and "Next". -->
-    <section id="levels">
-      <p data-t="intro"></p>
-      <ol class="levels" id="level-list" data-t-attr="aria-label:lessons_label"></ol>
+    <!-- Learn: one short page at a time, each maybe with an example to listen to. -->
+    <section id="learn" hidden>
+      <p class="phase-name"><span data-t="phase.learn">Learn</span> · <span id="learn-progress"></span></p>
+      <h1 class="lesson-title" id="learn-title"></h1>
+      <p class="muted small-text" id="learn-best"></p>
+      <div class="learn-text" id="learn-text" tabindex="-1"></div>
+      <div class="example" id="learn-example" hidden>
+        <div class="music" id="learn-music"></div>
+        <p class="count" id="learn-count" aria-live="off"></p>
+        <button type="button" class="quiet" id="listen" data-t="listen">Listen</button>
+      </div>
+      <div class="buttons">
+        <button type="button" class="quiet" id="learn-back" data-t="back">Back</button>
+        <button type="button" id="learn-next" data-t="next_page">Next</button>
+      </div>
+      <p class="skip"><button type="button" class="link" id="learn-skip" data-t="skip_to_check">Skip to the check</button></p>
     </section>
 
-    <!-- A round of a lesson. -->
-    <section id="play" hidden>
+    <!-- Try (practice, not scored) and Check (scored). -->
+    <section id="work" hidden>
       <div class="bar">
-        <span class="muted" id="progress"></span>
-        <button type="button" class="quiet small" id="quit" data-t="lessons_button">Lessons</button>
+        <span class="phase-name"><span id="phase"></span> · <span id="progress"></span></span>
+        <button type="button" class="quiet small" id="quit" data-t="back_to_learn">Back to the lesson</button>
       </div>
+      <p class="muted small-text" id="phase-about"></p>
+      <h1 class="lesson-title" id="lesson-title"></h1>
       <p class="question" id="question" tabindex="-1"></p>
       <div class="music" id="music"></div>
       <div class="answers" id="answers"></div>
-      <div class="beat" id="beat" hidden>
+      <div class="tap-box" id="tap-box" hidden>
         <p class="count" id="count" aria-live="off"></p>
-        <button type="button" class="tap" id="tap" data-t="beat.tap">Tap</button>
-        <button type="button" id="beat-start" data-t="beat.start">Start</button>
+        <button type="button" class="tap" id="tap" data-t="tap">Tap</button>
+        <div class="buttons">
+          <button type="button" class="quiet" id="tap-listen" data-t="listen">Listen</button>
+          <button type="button" id="tap-start" data-t="start">Start</button>
+        </div>
       </div>
-      <div id="piano" hidden></div>
       <p class="hint" id="hint"></p>
       <p class="feedback" id="feedback" role="status"></p>
+      <p class="marks" id="marks"></p>
+      <div class="buttons" id="after" hidden>
+        <button type="button" class="quiet" id="again-tap" data-t="try_this_again">Try this again</button>
+        <button type="button" id="go-on" data-t="next">Next</button>
+      </div>
     </section>
 
-    <!-- The result: "Next lesson" only after a pass, "That's your best yet!" only when it beat an earlier one. -->
+    <!-- The result of a Check. -->
     <section id="done" hidden>
       <p class="result" id="result" role="status"></p>
-      <p class="marks" id="marks"></p>
       <p id="pass-text"></p>
       <p id="new-best" data-t="new_best" hidden></p>
+      <p id="next-name"></p>
       <div class="buttons">
-        <button type="button" id="next-level" data-t="next_lesson" hidden>Next lesson</button>
-        <button type="button" id="again" data-t="again">Play again</button>
-        <button type="button" class="quiet" id="to-levels" data-t="lessons_button">Lessons</button>
+        <button type="button" id="next-lesson" data-t="next_lesson" hidden>Next lesson</button>
+        <button type="button" id="again" data-t="check_again">Do the check again</button>
+        <button type="button" class="quiet" id="relearn" data-t="learn_again">Learn it again</button>
       </div>
     </section>
   </main>
@@ -51,8 +72,9 @@
   <script src="edugame.js"></script>
   <script src="vendor/abcjs/abcjs-basic-min.js"></script>
   <script src="js/music.js"></script>
+  <script src="js/rhythm.js"></script>
+  <script src="js/lessons.js"></script>
   <script src="js/sound.js"></script>
-  <script src="js/piano.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

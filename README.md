@@ -12,12 +12,23 @@ French.
 
 ## Lessons so far
 
-1. **The staff:** lines and spaces, and higher or lower.
-2. **Landmark notes:** treble G, middle C, and bass F, named or played on the piano.
-3. **Keep the beat:** tap along with a metronome.
+Each lesson is its own zip: in Kolibri, its own resource. Each teaches one thing, lets you practise it, then checks
+it; 80% in the check passes. On the website, a menu lists them.
 
-Each lesson keeps your best round, and 80% passes it. [DESIGN.md](DESIGN.md) has the plan for the lessons to come,
-the standards the game uses (ABC notation, MIDI note numbers), and how the computer keyboard plays like a piano.
+**Rhythm**
+1. **Keep the beat:** tap along with a metronome.
+2. **Quarter notes and bars:** bars, the 4/4 time signature, and counting.
+3. **Half notes:** press and hold for two beats.
+4. **Whole notes:** four beats.
+5. **Rests:** counted silence.
+6. **Eighth notes:** counted 1 and 2 and.
+7. **3/4 and dotted half notes.**
+8. **Dotted quarter notes and ties.**
+9. **Review: rhythm.**
+
+[DESIGN.md](DESIGN.md) has the plan for the lessons to come (the staff and the keyboard, treble and bass clefs,
+keys), the standards the game uses (ABC notation, MIDI note numbers), and how the computer keyboard plays like a
+piano.
 
 ## Playing the piano on a computer keyboard
 
@@ -32,8 +43,9 @@ A S D F G H J K L ; '
 ## Get the zips
 
 - **To try a change:** the **Actions** tab, the latest **Build** run, then **game-zips** at the bottom.
-- **To use it:** download the zips from the latest release. To put the game in Kolibri, upload the zip to a channel
-  in Kolibri Studio as an HTML5 app.
+- **To use it:** download the bundle from the latest release: a zip of every lesson's zip, in one language or all.
+  To put a lesson in Kolibri, upload its zip to a channel in Kolibri Studio as an HTML5 app, in the order of the
+  lessons above.
 
 ## Working on it
 

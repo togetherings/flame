@@ -3,6 +3,8 @@
 "use strict";
 var assert = require("assert");
 var M = require("../js/music.js");
+var R = require("../js/rhythm.js");
+var L = require("../js/lessons.js");
 
 var passed = 0;
 function test(what, fn) { fn(); passed += 1; console.log("ok - " + what); }
@@ -87,26 +89,93 @@ test("the count-in measures a device's delay", function () {
   assert.strictEqual(M.tapDelay(beats, [0], 750), 0);                    // 0 is a value
 });
 
-test("taps on the beat are hits, after the device's delay", function () {
-  var beats = [0, 750, 1500, 2250];
-  var r = M.judgeTaps(beats, [90, 860, 1570, 2330], 150, 80);
-  assert.strictEqual(r.hits, 4);
-  assert.strictEqual(r.score, 4);
-  assert.deepStrictEqual(r.offsets, [10, 30, -10, 0]);
+// ---- Rhythms (js/rhythm.js)
+
+test("note and rest lengths in beats", function () {
+  assert.strictEqual(R.barBeats(["q", "q", "h"]), 4);
+  assert.strictEqual(R.barBeats(["dq", "e", "rh"]), 4);
+  assert.strictEqual(R.barBeats(["dh"]), 3);
+  assert.strictEqual(R.barBeats(["e", "e", "q", "rq", "q"]), 4);
+  assert.throws(function () { R.symbol("x"); });
 });
 
-test("missed beats, late taps, and extra taps", function () {
-  var beats = [0, 750, 1500, 2250];
-  var late = M.judgeTaps(beats, [0, 950, 1500], 150, 0);
-  assert.strictEqual(late.hits, 2);                    // 950 is 200 ms late: a miss, and an extra tap
-  assert.strictEqual(late.extra, 1);
-  assert.strictEqual(late.score, 1);
-  assert.deepStrictEqual(late.offsets, [0, null, 0, null]);
-  var mashing = [];
-  for (var t = -300; t < 2600; t += 50) mashing.push(t);
-  assert.strictEqual(M.judgeTaps(beats, mashing, 150, 0).score, 0);   // tapping all the time doesn't pass
-  var one = M.judgeTaps([0, 750], [740], 150, 0);       // one tap can't count for two beats
-  assert.strictEqual(one.hits, 1);
+test("rhythms in ABC: lengths, rests, beamed eighth notes, ties, and a marked note", function () {
+  var abc = R.toAbc([["q", "e", "e", "h"], ["dq", "e", "q-"], ["q", "rq", "rh"]], "4/4", { mark: 4 });
+  assert.ok(abc.indexOf("M:4/4\nL:1/8\n") > 0, abc);
+  assert.ok(abc.indexOf("clef=perc stafflines=1") > 0);
+  assert.ok(abc.endsWith("B2 BB B4 | \"^▼\"B3B B2- | B2 z2 z4 |]\n"), abc);
+});
+
+test("tied notes are one note to tap", function () {
+  var bars = [["q", "q", "h-"], ["h", "rq", "q"]];
+  var ns = R.notes(bars);
+  assert.deepStrictEqual(ns.map(function (x) { return [x.at, x.beats]; }), [[0, 1], [1, 1], [2, 4], [7, 1]]);
+  assert.deepStrictEqual(ns[2].symbols, [2, 3]);
+  assert.strictEqual(R.symbols(bars).length, 6);
+});
+
+test("judging: on time, held long enough, extra taps", function () {
+  // Two quarter notes and a held half note, at 60 beats a minute (1000 ms a beat).
+  var notes = [{ at: 0, end: 1000, hold: false }, { at: 1000, end: 2000, hold: false }, { at: 2000, end: 4000, hold: true }];
+  var r = R.judge(notes, [{ down: 40, up: 200 }, { down: 1100, up: 1300 }, { down: 2060, up: 3700 }], 50);
+  assert.deepStrictEqual(r.results, ["ok", "ok", "ok"]);
+  assert.strictEqual(r.score, 1);
+  var short = R.judge(notes, [{ down: 0, up: 100 }, { down: 1000, up: 1100 }, { down: 2000, up: 2600 }], 0);
+  assert.deepStrictEqual(short.results, ["ok", "ok", "short"]);
+  var still = R.judge(notes, [{ down: 0, up: 100 }, { down: 1000, up: 1100 }, { down: 2000, up: null }], 0);
+  assert.strictEqual(still.hits, 3);                    // held to the end: fine
+  var extra = R.judge(notes, [{ down: 0, up: 50 }, { down: 500, up: 550 }, { down: 1000, up: 1050 }, { down: 2000, up: 4000 }], 0);
+  assert.strictEqual(extra.extra, 1);
+  assert.strictEqual(Math.round(extra.score * 3), 2);   // 3 hits, 1 extra
+  var late = R.judge(notes, [{ down: 400, up: 500 }], 0);
+  assert.deepStrictEqual(late.results, ["miss", "miss", "miss"]);
+});
+
+test("the window for eighth notes is narrower, so one tap can't count for two notes", function () {
+  var eighths = [{ at: 0 }, { at: 455 }, { at: 910 }];
+  assert.strictEqual(R.window(eighths, 150), 150);
+  var fast = [{ at: 0 }, { at: 200 }];
+  assert.strictEqual(R.window(fast, 150), 80);
+});
+
+test("every lesson makes bars that add up, with what it teaches", function () {
+  var random = R.seeded(7);
+  L.LESSONS.forEach(function (lesson) {
+    (Array.isArray(lesson.rhythm) ? lesson.rhythm : [lesson.rhythm]).forEach(function (spec) {
+      for (var k = 0; k < 40; k++) {
+        var bars = R.makeRhythm(spec, 2, random);
+        bars.forEach(function (bar) { assert.strictEqual(R.barBeats(bar), spec.beats, lesson.id + " " + bar.join(" ")); });
+        assert.ok(R.notes(bars).length > 0, lesson.id + ": a rhythm with notes");
+        var flat = " " + [].concat.apply([], bars).join(" ") + " ";
+        if (spec.must) assert.ok(spec.must.some(function (g) { return flat.indexOf(" " + R.GROUPS[g].join(" ") + " ") >= 0; }) ||
+          (spec.tie && flat.indexOf("-") >= 0), lesson.id + " has what it teaches: " + flat);
+        bars.forEach(function (bar) {                    // halves and longer start on a strong beat
+          var at = 0;
+          bar.forEach(function (code) {
+            var b = R.symbol(code).beats;
+            if (b >= 2 && spec.beats === 4) assert.ok(at % 2 === 0, lesson.id + ": " + bar.join(" "));
+            at += b;
+          });
+        });
+      }
+    });
+  });
+});
+
+test("every lesson's Learn examples add up to whole bars", function () {
+  L.LESSONS.forEach(function (lesson) {
+    lesson.learn.forEach(function (page) {
+      if (!page.example) return;
+      var beats = page.example.meter === "3/4" ? 3 : 4;
+      page.example.bars.forEach(function (bar) { assert.strictEqual(R.barBeats(bar), beats, lesson.id + " " + bar.join(" ")); });
+    });
+  });
+});
+
+test("every lesson's next lesson exists, or is a lesson still to build", function () {
+  L.LESSONS.forEach(function (lesson) {
+    assert.ok(L.find(lesson.next) || lesson.next === "staff-1", lesson.id + " -> " + lesson.next);
+  });
 });
 
 console.log(passed + " tests passed.");

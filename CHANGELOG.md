@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0
+
+- **The rhythm unit**, the first of the new plan (DESIGN.md): nine lessons (keep the beat; quarter notes and bars;
+  half, whole, and eighth notes; rests; 3/4 and dotted half notes; dotted quarter notes and ties; a review), in
+  English and French.
+- **Each lesson is its own package**: its own zip, Kolibri resource, and scoreboard. On the website, the kit's menu
+  lists them, and a lesson's result has a Next lesson button; in Kolibri, the result names the next lesson.
+- **Learn, then Try, then Check**, like LIT: short pages with examples to listen to, practice with hints that
+  doesn't count, then a check (80% passes).
+- Rhythms are made at random from what each lesson taught and drawn on a one-line staff; long notes must be held;
+  the count shows as they play; each tapped note sounds while it's held.
+- 0.1.x's lessons (The staff, Landmark notes, Keep the beat) are gone: the staff lessons come next, in the new plan.
+
 ## 0.1.1
 
 - The dark theme shows every word again: outlined buttons (Lessons, Options, Lower, and Higher) and the lesson

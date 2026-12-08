@@ -1,47 +1,31 @@
-/* FLAME: Fundamentals of Learning and Applying Musical Elements. A Scored Game: each lesson is a scoreboard of
-   its own (its id is the board), and a total board counts the lessons passed. A round's score is a percentage
-   (questions right, or beats on time); EduGame times it, keeps the learner's best on that lesson, and reports
-   it to the platform. DESIGN.md has the whole plan: lessons, the standards used, and the keyboard.
+/* FLAME: Fundamentals of Learning and Applying Musical Elements. Each lesson is a package of its own (its own zip,
+   Kolibri resource and scoreboard): EduGame.config.package.config.lesson names it. On the website and in the
+   offline copy, the kit's menu (menu.html) lists the lessons.
 
-   Lessons so far:
-   - staff:      the staff without names. Is the note on a line or in a space? Is the second note higher or lower?
-   - landmarks:  treble G, middle C (in both clefs), and bass F, named with buttons or played on the piano.
-   - beat:       tap along with a metronome, after a count-in that measures the device's delay.
-
-   Help that steps back: a hint until the learner knows a lesson (a best of 90%), or as they choose in
-   Options (EduGame.addHelpOption). */
+   A lesson, like LIT's: Learn (short pages, each with an example to listen to), then Try (practice with help,
+   not scored), then Check (scored: questions right, and how much of each rhythm was tapped right; 80% passes).
+   js/lessons.js has the lessons, js/rhythm.js makes and judges rhythms, DESIGN.md the plan. */
 (function () {
   "use strict";
-  var M = window.FlameMusic, Sound = window.FlameSound, t = EduGame.t;
+  var R = window.FlameRhythm, M = window.FlameMusic, Sound = window.FlameSound, t = EduGame.t;
+  var LESSONS = window.FlameLessons.LESSONS, find = window.FlameLessons.find;
   var $ = function (id) { return document.getElementById(id); };
+  var PASS = 80, KNOWN = 90, TONE = 72;          // the note a tap sounds: C5
 
-  // A lesson's id is its scoreboard: never change one once learners have played.
-  var LESSONS = [
-    { id: "staff", name: "lesson.staff", kind: "questions", make: staffQuestions },
-    { id: "landmarks", name: "lesson.landmarks", kind: "questions", make: landmarkQuestions, piano: true },
-    { id: "beat", name: "lesson.beat", kind: "beat" }
-  ];
-  var QUESTIONS = 10, PASS = 80, KNOWN = 90;
-  var BEAT = { bpm: 80, countIn: 4, beats: 8, window: 150 };   // ms either side of a beat that counts as on time
+  var results = {};                  // board -> the learner's kept result
+  var lesson = null, page = 0, phase = null, items = [], n = 0, points = 0, item = null, last = null;
+  var delay = 0;                     // the device's delay, measured on each count-in (ms)
+  var playing = null;                // the rhythm playing now: {notes, presses, ...}
 
-  var results = {};          // board -> the learner's kept result: {score, time, plays}
-  var lesson = null, questions = [], n = 0, right = 0, question = null, last = null, waiting = false;
-
-  EduGame.addHelpOption();   // Options: Help - Until I know it / Always / Never
-
-  var piano = window.FlamePiano.create($("piano"), { onNote: function (midi) { pianoNote(midi); } });
+  EduGame.addHelpOption();           // Options: Help - Until I know it / Always / Never
 
   function screen(name) {
-    ["levels", "play", "done"].forEach(function (id) { $(id).hidden = id !== name; });
+    ["learn", "work", "done"].forEach(function (id) { $(id).hidden = id !== name; });
   }
   function passed(id) { return !!(results[id] && results[id].score >= PASS); }
-  function following(ls) { return LESSONS[LESSONS.indexOf(ls) + 1] || null; }
-  function helpOn() { return EduGame.helpOn(!!(results[lesson.id] && results[lesson.id].score >= KNOWN)); }
-  function clock(seconds) {
-    var s = Math.round(seconds || 0);
-    return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
+  function helpOn() {
+    return phase === "try" || EduGame.helpOn(!!(results[lesson.id] && results[lesson.id].score >= KNOWN));
   }
-  function pick(list) { return list[Math.floor(Math.random() * list.length)]; }
   function shuffle(list) {
     for (var i = list.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1)), x = list[i];
@@ -49,333 +33,491 @@
     }
     return list;
   }
+  // A balanced deck: each item as often as the others, shuffled, never the same twice in a row.
+  function deck(things, count) {
+    var list = [];
+    while (list.length < count) list = list.concat(shuffle(things.slice()));
+    list = list.slice(0, count);
+    for (var tries = 0; tries < 50; tries++) {
+      var again = false;
+      for (var i = 1; i < list.length; i++) if (list[i] === list[i - 1]) again = true;
+      if (!again) break;
+      shuffle(list);
+    }
+    return list;
+  }
+  /** Moves the keyboard to el, but only once the learner has tapped or pressed a key in the game: Kolibri's
+      frame refuses focus before that (Chromium reports it as an error). */
+  function focus(el) {
+    if (!navigator.userActivation || navigator.userActivation.hasBeenActive) el.focus();
+  }
+  /** Text with **bold**, as nodes: words never go in as HTML. */
+  function rich(el, text) {
+    el.textContent = "";
+    text.split("\n\n").forEach(function (para) {
+      var p = document.createElement("p");
+      para.split("**").forEach(function (part, i) {
+        if (!part) return;
+        if (i % 2) { var b = document.createElement("strong"); b.textContent = part; p.appendChild(b); }
+        else p.appendChild(document.createTextNode(part));
+      });
+      el.appendChild(p);
+    });
+  }
+  function beatsText(b) {
+    var whole = Math.floor(b), half = b % 1 !== 0;
+    return half ? (whole ? whole + "½" : "½") : String(whole);
+  }
 
-  // ---- Drawing music: ABC notation, drawn by abcjs
-  function draw(abc, label) {
-    var el = $("music");
+  // ---- Drawing: ABC notation, drawn by abcjs
+  function draw(el, abc, label) {
     el.textContent = "";
     var holder = document.createElement("div");
     el.appendChild(holder);
+    // Laid out narrow and then scaled up to fill the box, so notes are big; busy rhythms get more room.
+    var count = (abc.split("\n").slice(-2)[0].match(/[Bz]/g) || []).length;
     window.ABCJS.renderAbc(holder, abc, {
-      add_classes: true, staffwidth: 150, scale: 1, paddingtop: 8, paddingbottom: 8, paddingleft: 0,
+      add_classes: true, staffwidth: Math.max(230, 30 * count), scale: 1, paddingtop: 6, paddingbottom: 6, paddingleft: 0,
       paddingright: 0, responsive: "resize", selectTypes: false
     });
     el.setAttribute("role", "img");
     el.setAttribute("aria-label", label);
     el.setAttribute("data-abc", abc);
   }
-  // A tune stretched across the box. Questions put invisible rests (x) round their notes to space them out,
-  // and have no bar line.
-  function tune(clef, body, meter) {
-    return "X:1\n" + (meter ? "M:" + meter + "\n" : "M:none\n") + "L:1/1\n%%stretchlast 1\nK:C clef=" + clef + "\n" +
-      (meter ? body + "|]" : "x " + body + " x") + "\n";
+  function symbolEls(el) { return el.querySelectorAll(".abcjs-note, .abcjs-rest"); }
+  function mark(el, index, cls, on) {
+    var s = symbolEls(el)[index];
+    if (s) s.classList.toggle(cls, on);
   }
 
-  // ---- The lessons' questions
-  // Questions come from a balanced deck: each answer as often as the others, shuffled, and never the same
-  // question twice in a row.
-  function deck(items, count) {
-    var list = [];
-    while (list.length < count) list = list.concat(shuffle(items.slice()));
-    list = list.slice(0, count);
-    for (var tries = 0; tries < 50 && repeats(list); tries++) shuffle(list);
-    return list;
-  }
-  function repeats(list) {
-    for (var i = 1; i < list.length; i++) if (list[i] === list[i - 1]) return true;
-    return false;
-  }
-  function position(line) {             // a staff position from -1 to 9 on a line (even) or in a space (odd)
-    var p;
-    do { p = -1 + Math.floor(Math.random() * 11); } while ((p % 2 === 0) !== line);
-    return p;
+  function open(ls, tapped) {
+    lesson = ls;
+    $("lesson-title").textContent = t(ls.name);
+    if (ls.learn.length) showLearn(0, tapped);
+    else startCheck();                   // a review has no Learn pages and no practice: just the check
   }
 
-  // The staff: notes on the staff and next to it (positions -1 to 9), drawn with no clef, so no names.
-  // 6 line-or-space questions (3 of each) and 4 higher-or-lower ones (2 of each).
-  function staffQuestions() {
-    var list = deck(["line", "space"], 6).map(function (a) { return { kind: "line", notes: [position(a === "line")] }; });
-    deck(["higher", "lower"], 4).forEach(function (a) {
-      var p, q;
-      do { p = -1 + Math.floor(Math.random() * 11); q = -1 + Math.floor(Math.random() * 11); } while (p === q);
-      if ((q > p) !== (a === "higher")) { var x = p; p = q; q = x; }
-      list.push({ kind: "higher", notes: [p, q] });
-    });
-    return shuffle(list);
+  // ---- Learn
+  // tapped: a tap brought the learner here, so the keyboard may move to the page (never on opening: Kolibri's
+  // frame refuses focus without a tap).
+  function showLearn(p, tapped) {
+    stop();
+    phase = "learn";
+    page = p;
+    var pg = lesson.learn[p];
+    $("learn-title").textContent = t(lesson.name);
+    $("learn-progress").textContent = t("learn_page", { n: p + 1, total: lesson.learn.length });
+    var best = results[lesson.id];
+    $("learn-best").textContent = best ? t(passed(lesson.id) ? "best_passed" : "best_short", { score: best.score }) : "";
+    rich($("learn-text"), t(pg.text));
+    $("learn-example").hidden = !pg.example;
+    if (pg.example) {
+      draw($("learn-music"), R.toAbc(pg.example.bars, pg.example.meter), t("music.rhythm"));
+      $("learn-count").textContent = "";
+    }
+    $("learn-back").hidden = p === 0;
+    $("learn-next").textContent = t(p === lesson.learn.length - 1 ? "start_try" : "next_page");
+    screen("learn");
+    if (tapped) focus($("learn-text"));
   }
+  $("learn-back").addEventListener("click", function () { showLearn(page - 1, true); });
+  $("learn-next").addEventListener("click", function () {
+    if (page < lesson.learn.length - 1) showLearn(page + 1, true); else startTry();
+  });
+  $("learn-skip").addEventListener("click", startCheck);
+  $("listen").addEventListener("click", function () {
+    var ex = lesson.learn[page].example;
+    play({ bars: ex.bars, meter: ex.meter, bpm: ex.bpm, clicksOnly: ex.clicksOnly }, $("learn-music"), $("learn-count"), false);
+  });
 
-  // Landmark notes: each has a hint for while the learner learns them. Each comes up 2 or 3 times in 10.
-  var LANDMARKS = [
-    { clef: "treble", note: "G4", hint: "hint.treble_g" },
-    { clef: "treble", note: "C4", hint: "hint.treble_c" },
-    { clef: "bass", note: "C4", hint: "hint.bass_c" },
-    { clef: "bass", note: "F3", hint: "hint.bass_f" }
-  ];
-  function landmarkQuestions() {
-    return deck(LANDMARKS, QUESTIONS).map(function (lm) { return { kind: "name", landmark: lm }; });
+  // ---- Making Try's and Check's items
+  function specFor(i) {
+    var s = lesson.rhythm;
+    return Array.isArray(s) ? s[i % s.length] : s;
   }
-
-  // ---- The lessons list
-  function showLevels(focusId) {
-    piano.hide();
-    var list = $("level-list"), next = null;
-    LESSONS.forEach(function (ls) { if (!next && !passed(ls.id)) next = ls.id; });
-    list.textContent = "";
-    LESSONS.forEach(function (ls, i) {
-      var r = results[ls.id], b = document.createElement("button");
-      b.type = "button";
-      b.className = "level" + (passed(ls.id) ? " passed" : "") + (ls.id === next ? " next" : "");
-      b.setAttribute("data-level", ls.id);
-      b.setAttribute("data-number", String(i + 1));
-      [["num", String(i + 1)], ["name", t(ls.name)],
-       ["status", r ? t("best", { score: r.score, time: clock(r.time) }) : t("not_played")],
-       passed(ls.id) ? ["badge done", t("passed_badge")] : ls.id === next ? ["badge", t("next_badge")] : null
-      ].forEach(function (part) {
-        if (!part) return;
-        var s = document.createElement("span");
-        s.className = part[0];
-        s.textContent = part[1];
-        b.appendChild(s);
+  function tapItem(i) {
+    var s = specFor(i);
+    return { kind: "tap", bars: R.makeRhythm(s, 2, Math.random), meter: s.meter, bpm: s.tempos ? s.tempos[i % s.tempos.length] : s.bpm };
+  }
+  // How many beats a bar adds up to: one beat fewer than the time signature, the same, or one more.
+  function barItem(i, wanted) {
+    var s = specFor(i);
+    var groups = s.groups.filter(function (g) { return R.GROUPS[g].length === 1 || g === "ee"; });
+    var bar = R.makeBar(groups, wanted, Math.random);
+    return { kind: "bar", bars: [bar], answer: wanted, options: [s.beats - 1, s.beats, s.beats + 1, s.beats + 2] };
+  }
+  // How many beats one note or rest lasts.
+  function valueItem(i, value) {
+    var s = specFor(i), bars;
+    for (var tries = 0; tries < 200; tries++) {
+      bars = R.makeRhythm(s, 1, Math.random);
+      if (bars[0].indexOf(value) >= 0) break;
+    }
+    var where = bars[0].indexOf(value);
+    var b = R.BEATS[value];
+    var choices = [0.5, 1, 1.5, 2, 3, 4].filter(function (x) { return knownBeats().indexOf(x) >= 0 || x === b; });
+    while (choices.length > 4) {       // keep the answer and the three nearest it
+      var far = choices.reduce(function (a, x) { return Math.abs(x - b) > Math.abs(a - b) ? x : a; }, b);
+      choices.splice(choices.indexOf(far), 1);
+    }
+    [1, 2, 4, 0.5].forEach(function (x) { if (choices.length < 3 && choices.indexOf(x) < 0) choices.push(x); });
+    choices.sort(function (x, y) { return x - y; });
+    return { kind: "value", bars: bars, meter: s.meter, at: where, rest: value.charAt(0) === "r", answer: b, options: choices };
+  }
+  // The note and rest values this lesson's questions can ask about (no eighths alone, no tied notes).
+  function askable() {
+    var out = [];
+    (Array.isArray(lesson.rhythm) ? lesson.rhythm : [lesson.rhythm]).forEach(function (s) {
+      s.groups.forEach(function (g) {
+        R.GROUPS[g].forEach(function (v) { if (out.indexOf(v) < 0 && v !== "e") out.push(v); });
       });
-      b.addEventListener("click", function () { startLesson(ls); });
-      var li = document.createElement("li");
-      li.appendChild(b);
-      list.appendChild(li);
     });
-    screen("levels");
-    var f = focusId && list.querySelector('[data-level="' + focusId + '"]');
-    if (f) f.focus();
+    return out;
   }
-  EduGame.arrowNav($("level-list"), "button.level", { numbers: true });
-
-  // ---- A round
-  function startLesson(ls) {
-    lesson = ls; n = 0; right = 0; last = null;
-    Sound.start();                          // a tap started the lesson, so sound may start
-    $("feedback").textContent = "";
-    $("answers").textContent = "";
-    $("hint").textContent = "";
-    $("beat").hidden = ls.kind !== "beat";
-    EduGame.start({ board: ls.id }).then(function () {
-      screen("play");
-      if (ls.kind === "beat") return beatReady();
-      questions = ls.make();
-      if (ls.piano) piano.show(60); else piano.hide();
-      next();
+  function knownBeats() {
+    var out = [];
+    askable().concat(lesson.counting === "halves" ? ["e"] : []).forEach(function (v) {
+      if (out.indexOf(R.BEATS[v]) < 0) out.push(R.BEATS[v]);
     });
+    return out;
+  }
+  function questions(count) {
+    var out = [], kinds = deck(lesson.questions, count);
+    var values = deck(askable(), count), sizes = deck([-1, 0, 1], count);
+    kinds.forEach(function (k, i) {
+      out.push(k === "bar" ? barItem(i, specFor(i).beats + sizes[i]) : valueItem(i, values[i]));
+    });
+    return out;
+  }
+  // Questions and tapping in turns: question, tapping, question, tapping...
+  function mix(qs, taps) {
+    var out = [];
+    while (qs.length || taps.length) {
+      if (qs.length) out.push(qs.shift());
+      if (taps.length) out.push(taps.shift());
+    }
+    return out;
+  }
+
+  // ---- Try and Check
+  function startTry() {
+    phase = "try";
+    var qs = lesson.questions.length ? questions(2) : [];
+    var taps = [tapItem(0), tapItem(1)];
+    if (!qs.length) taps.push(tapItem(2));
+    begin(mix(qs, taps));
+  }
+  function startCheck() {
+    stop();
+    phase = "check";
+    var taps = [];
+    for (var i = 0; i < lesson.check.taps; i++) taps.push(tapItem(i));
+    var list = mix(questions(lesson.check.questions), taps);
+    EduGame.start({ board: lesson.id }).then(function () { begin(list); });
+  }
+  function begin(list) {
+    items = list; n = 0; points = 0;
+    $("phase").textContent = t(phase === "try" ? "phase.try" : "phase.check");
+    $("phase-about").textContent = t(phase === "try" ? "phase.try_about" : "phase.check_about");
+    screen("work");
+    next();
   }
 
   function next() {
-    question = questions[n];
+    stop();
+    item = items[n];
     n += 1;
-    waiting = false;
-    $("progress").textContent = t("progress", { n: n, total: QUESTIONS });
-    showQuestion();
-    $("question").focus();
+    $("progress").textContent = t("progress", { n: n, total: items.length });
+    $("feedback").textContent = "";
+    $("feedback").className = "feedback";
+    $("marks").textContent = "";
+    $("answers").textContent = "";
+    $("count").textContent = "";
+    $("after").hidden = true;
+    $("tap-box").hidden = item.kind !== "tap";
+    if (item.kind === "tap") showTap(); else showQuestion();
+    focus($("question"));
   }
 
   function showQuestion() {
-    var q = question, help = helpOn();
-    $("answers").textContent = "";
-    if (q.kind === "line") {
-      var note = M.atPosition(q.notes[0], "treble");
-      $("question").textContent = t("q.line");
-      draw(tune("none", M.abc(note)), t("music.one_note"));
-      answers([["line", "a.line"], ["space", "a.space"]]);
-      $("hint").textContent = help ? t("hint.line") : "";
-    } else if (q.kind === "higher") {
-      $("question").textContent = t("q.higher");
-      draw(tune("none", M.abc(M.atPosition(q.notes[0], "treble")) + " x " + M.abc(M.atPosition(q.notes[1], "treble"))),
-        t("music.two_notes"));
-      answers([["higher", "a.higher"], ["lower", "a.lower"]]);
-      $("hint").textContent = help ? t("hint.higher") : "";
+    var q = item;
+    if (q.kind === "bar") {
+      $("question").textContent = t("q.bar");
+      draw($("music"), R.toAbc(q.bars, "none"), t("music.bar"));
     } else {
-      var lm = q.landmark;
-      $("question").textContent = t("q.name");
-      draw(tune(lm.clef, M.abc(lm.note)), t(lm.clef === "treble" ? "music.treble_note" : "music.bass_note"));
-      answers(M.STEPS.map(function (s) { return [s, "note." + s]; }));
-      $("hint").textContent = help ? t(lm.hint) + " " + t("hint.piano") : t("hint.piano");
+      $("question").textContent = t(q.rest ? "q.value_rest" : "q.value_note");
+      draw($("music"), R.toAbc(q.bars, q.meter, { mark: q.at }), t("music.rhythm_marked"));
+      mark($("music"), q.at, "ask", true);
     }
-    $("music").setAttribute("data-answer", answerOf(q));   // for the tests: what a right answer is
-  }
-
-  function answerOf(q) {
-    if (q.kind === "line") return M.staffPlace(M.atPosition(q.notes[0], "treble"), "treble").line ? "line" : "space";
-    if (q.kind === "higher") return q.notes[1] > q.notes[0] ? "higher" : "lower";
-    return M.parse(q.landmark.note).step;
-  }
-
-  function answers(list) {
-    var box = $("answers");
-    list.forEach(function (a, i) {
+    $("hint").textContent = helpOn() ? t(q.kind === "bar" ? "hint.bar" : "hint.value") : "";
+    q.options.forEach(function (o, i) {
       var b = document.createElement("button");
       b.type = "button";
       b.className = "answer";
-      b.setAttribute("data-answer", a[0]);
+      b.setAttribute("data-answer", String(o));
       b.setAttribute("data-number", String(i + 1));
-      b.textContent = t(a[1]);
-      b.addEventListener("click", function () { answer(a[0]); });
-      box.appendChild(b);
+      b.textContent = beatsText(o);
+      b.addEventListener("click", function () { answer(o, b); });
+      $("answers").appendChild(b);
     });
+    $("music").setAttribute("data-answer", String(q.answer));   // for the tests
   }
   EduGame.arrowNav($("answers"), "button.answer", { numbers: true });
 
-  // A note played on the piano answers a "name the note" question, in any octave.
-  function pianoNote(midi) {
-    if ($("play").hidden || !question || question.kind !== "name" || waiting) return;
-    var pc = M.pitchClass(midi), step = null;
-    M.STEPS.forEach(function (s) { if (M.pitchClass(M.midi(s + "4")) === pc) step = s; });
-    answer(step || "sharp");
+  function answer(value, button) {
+    if (item.done) return;
+    var ok = value === item.answer;
+    if (phase === "try" && !ok) {        // Try: say so, and let them try again
+      button.disabled = true;
+      say(t("try_again", { hint: t(item.kind === "bar" ? "hint.bar" : "hint.value") }), "bad");
+      return;
+    }
+    item.done = true;
+    if (ok) points += 1;
+    say(ok ? t("right") : t("wrong", { answer: beatsText(item.answer) }), ok ? "good" : "bad");
+    setTimeout(advance, ok ? 700 : 1600);
+  }
+  function say(text, kind) {
+    $("feedback").textContent = text;
+    $("feedback").className = "feedback " + (kind || "");
+    EduGame.say(text);
   }
 
-  function answer(value) {
-    if (waiting) return;
-    waiting = true;
-    var want = answerOf(question), ok = value === want;
-    if (ok) right += 1;
-    var said = question.kind === "name" ? t("note." + want) : t("a." + want);
-    $("feedback").textContent = ok ? t("right") : t("wrong", { answer: said });
-    $("feedback").className = "feedback " + (ok ? "good" : "bad");
-    EduGame.say($("feedback").textContent);
-    if (n < QUESTIONS) return setTimeout(next, ok ? 500 : 1200);
-    var got = right;
-    setTimeout(function () { finish(Math.round(got / QUESTIONS * 100), function () { return t("result", { right: got, total: QUESTIONS }); }); }, 600);
+  // Tapping: Start plays a count-in (a bar of clicks), then the rhythm with the metronome.
+  function showTap() {
+    $("question").textContent = t(lesson.id === "rhythm-1" ? "q.beat" : "q.tap");
+    draw($("music"), R.toAbc(item.bars, item.meter), t("music.rhythm"));
+    $("music").removeAttribute("data-answer");
+    $("hint").textContent = helpOn() ? t("hint.tap") : "";
+    $("tap-start").hidden = false;
+    $("tap-listen").hidden = phase !== "try";
+    $("tap").disabled = true;
+  }
+  $("tap-start").addEventListener("click", function () {
+    $("tap-start").hidden = true;
+    $("tap-listen").hidden = true;
+    $("tap").disabled = false;
+    focus($("tap"));
+    play(item, $("music"), $("count"), true);
+  });
+  $("tap-listen").addEventListener("click", function () { play(item, $("music"), $("count"), false); });
+
+  /** Plays a rhythm: a bar of clicks to count in, then the rhythm with the metronome. With `tapping`, the
+      learner's presses are judged at the end; without, the notes sound (Listen). */
+  function play(r, musicEl, countEl, tapping) {
+    stop();
+    if (!Sound.start()) return;
+    var beatsPerBar = r.meter === "3/4" ? 3 : 4, ms = 60000 / r.bpm;
+    var syms = R.symbols(r.bars), notes = R.notes(r.bars);
+    var total = r.bars.length * beatsPerBar, first = Sound.now() + 0.5;
+    var t0 = Sound.toPageTime(first);                 // the first count-in click, on the page's clock
+    for (var b = 0; b < beatsPerBar + total; b++) Sound.click(first + b * ms / 1000, b % beatsPerBar === 0);
+    var start = t0 + beatsPerBar * ms;                // the rhythm's first beat
+    if (!tapping && !r.clicksOnly) {
+      notes.forEach(function (nt) { Sound.note(TONE, nt.beats * ms / 1000 * 0.9, first + (beatsPerBar + nt.at) * ms / 1000); });
+    }
+    playing = {
+      tapping: tapping, musicEl: musicEl, countEl: countEl, ms: ms, beatsPerBar: beatsPerBar, syms: syms,
+      start: start, end: start + total * ms, countIn: [], presses: [], shown: null, halves: lesson.counting === "halves",
+      notesMs: notes.map(function (nt) {
+        return { at: start + nt.at * ms, end: start + (nt.at + nt.beats) * ms, hold: !!lesson.hold && nt.beats >= 2, symbols: nt.symbols };
+      })
+    };
+    for (var c = 0; c < beatsPerBar; c++) playing.countIn.push(t0 + c * ms);
+    $("work").setAttribute("data-notes", JSON.stringify(playing.notesMs.map(function (x) {
+      return [Math.round(x.at), Math.round(x.end)];
+    })));                                            // for the tests: when each note starts and ends
+    $("work").setAttribute("data-count-in", playing.countIn.map(Math.round).join(","));
+    requestAnimationFrame(frame);
   }
 
-  function finish(score, resultText, marks) {
-    var id = lesson.id, hadOne = !!results[id], pass = score >= PASS;
-    piano.hide();
+  function stop() {
+    if (playing && playing.release) playing.release();
+    playing = null;
+  }
+
+  // Counts as it plays ("1 2 3 4", or "1 and 2 and"), and lights each note as it comes.
+  function frame() {
+    var p = playing;
+    if (!p) return;
+    var now = performance.now(), beat = (now - p.start) / p.ms, count = "";
+    if (now < p.start) {
+      var c = Math.floor((now - p.countIn[0]) / p.ms);
+      count = c >= 0 ? String(c + 1) : "";
+    } else if (now < p.end && (!p.tapping || phase === "try" || helpOn())) {
+      var inBar = beat % p.beatsPerBar;
+      count = inBar % 1 >= 0.5 && p.halves ? t("count_and") : String(Math.floor(inBar) + 1);
+    }
+    if (count !== p.shown) { p.shown = count; p.countEl.textContent = count; }
+    p.syms.forEach(function (s) {
+      mark(p.musicEl, s.index, "now", now >= p.start && beat >= s.at && beat < s.at + s.beats);
+    });
+    if (now > p.end + p.ms * 0.5) return finishPlay(p);
+    requestAnimationFrame(frame);
+  }
+
+  function finishPlay(p) {
+    pressUp(performance.now());        // a key still held: let go of it (and its sound)
+    playing = null;
+    p.syms.forEach(function (s) { mark(p.musicEl, s.index, "now", false); });
+    p.countEl.textContent = "";
+    if (!p.tapping) return;
+    $("tap").disabled = true;
+    var split = p.start - p.ms / 2;
+    var counted = p.presses.filter(function (x) { return x.down < split; }).map(function (x) { return x.down; });
+    if (counted.length >= 2) delay = M.tapDelay(p.countIn, counted, p.ms);
+    var r = R.judge(p.notesMs, p.presses.filter(function (x) { return x.down >= split; }), delay);
+    $("work").setAttribute("data-judged", JSON.stringify({ delay: Math.round(delay), results: r.results,
+      notes: p.notesMs.map(function (x) { return [Math.round(x.at), Math.round(x.end), x.hold]; }),
+      presses: p.presses.map(function (x) { return [Math.round(x.down), x.up === null ? null : Math.round(x.up)]; }) }));   // for the tests
+    r.results.forEach(function (res, i) {
+      p.notesMs[i].symbols.forEach(function (s) { mark(p.musicEl, s, res === "ok" ? "good" : "bad", true); });
+    });
+    $("marks").textContent = r.results.map(function (res) { return res === "ok" ? "✓" : "✗"; }).join(" ");
+    var parts = [t("tap.result", { hits: r.hits, total: p.notesMs.length })];
+    var short = r.results.filter(function (res) { return res === "short"; }).length;
+    if (short) parts.push(t("tap.short", { n: short }));
+    if (r.extra) parts.push(t("tap.extra", { n: r.extra }));
+    say(parts.join(" "), r.score >= 0.8 ? "good" : "bad");
+    item.done = true;
+    item.score = r.score;
+    if (phase === "check") points += r.score;
+    $("after").hidden = false;
+    $("again-tap").hidden = phase !== "try";
+    focus($("go-on"));
+  }
+
+  // Presses: the Tap button, Space, or any letter key of the piano rows; held keys hold the note.
+  // A press ends only the way it started: a key press when the key comes up, a tap when the finger or mouse
+  // lifts or leaves the button. (Pressing a key shrinks the button a little, which can make the mouse
+  // "leave" it: that mustn't end a key press.)
+  function pressDown(time, by) {
+    if (!playing || !playing.tapping || playing.held) return;
+    playing.presses.push({ down: time, up: null });
+    playing.held = by;
+    playing.release = Sound.hold(TONE);
+    $("tap").classList.add("down");
+  }
+  function pressUp(time, by) {
+    if (!playing || !playing.held || (by && playing.held !== by)) return;
+    playing.held = false;
+    playing.presses[playing.presses.length - 1].up = time;
+    if (playing.release) playing.release();
+    playing.release = null;
+    $("tap").classList.remove("down");
+  }
+  function tapKey(e) {
+    return e.code === "Space" || M.keyNote(e.code, 60) !== null;
+  }
+  $("tap").addEventListener("pointerdown", function (e) { e.preventDefault(); pressDown(e.timeStamp, "pointer"); });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
+    $("tap").addEventListener(ev, function (e) { pressUp(e.timeStamp, "pointer"); });
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!playing || !playing.tapping || e.ctrlKey || e.altKey || e.metaKey || !tapKey(e)) return;
+    e.preventDefault();
+    if (!e.repeat) pressDown(e.timeStamp, "key");
+  });
+  document.addEventListener("keyup", function (e) {
+    if (playing && tapKey(e)) { e.preventDefault(); pressUp(e.timeStamp, "key"); }
+  });
+  window.addEventListener("blur", function () { pressUp(performance.now()); });
+
+  $("again-tap").addEventListener("click", function () {
+    item.done = false;
+    var keep = n - 1;
+    n = keep;
+    next();
+  });
+  $("go-on").addEventListener("click", function () {
+    if (phase !== "tried") return advance();
+    $("go-on").textContent = t("next");
+    startCheck();
+  });
+
+  function advance() {
+    if (n < items.length) return next();
+    if (phase === "try") return endTry();
+    finish();
+  }
+
+  function endTry() {
+    stop();
+    $("question").textContent = t("try_done");
+    $("music").textContent = "";
+    $("answers").textContent = "";
+    $("tap-box").hidden = true;
+    $("hint").textContent = "";
+    $("feedback").textContent = "";
+    $("marks").textContent = "";
+    $("after").hidden = false;
+    $("again-tap").hidden = true;
+    phase = "tried";
+    $("go-on").textContent = t("start_check");
+    focus($("go-on"));
+  }
+
+  function finish() {
+    stop();
+    var id = lesson.id, hadOne = !!results[id];
+    var score = Math.round(points / items.length * 100), pass = score >= PASS;
     // passed: false keeps a round below the pass mark off the scoreboard, and the platform's status as it was.
     EduGame.finish({ score: score }, { passed: pass }).then(function (r) {
       if (r && r.kept) results[id] = r.kept;
-      last = { score: score, text: resultText, marks: marks || "", seconds: r ? r.seconds : 0, passed: pass,
-        newBest: hadOne && !!(r && r.newBest) };
+      if (pass) EduGame.complete();
+      last = { score: score, passed: pass, newBest: hadOne && !!(r && r.newBest) };
       showDone();
       screen("done");
-      $(pass && following(lesson) ? "next-level" : "again").focus();
-      $("feedback").textContent = "";
+      focus($(pass ? "next-lesson" : "again"));
     });
   }
 
-  // ---- Keep the beat: a count-in of 4 clicks, then 8 beats to tap on, all at 80 beats a minute.
-  var beat = null;
-  function beatReady() {
-    piano.hide();
-    $("progress").textContent = "";
-    $("question").textContent = t("q.beat");
-    draw(tune("perc", "B/4 B/4 B/4 B/4 | B/4 B/4 B/4 B/4 ", "4/4"), t("music.beats"));
-    $("count").textContent = "";
-    $("hint").textContent = helpOn() ? t("hint.beat") : "";
-    $("beat-start").hidden = false;
-    $("tap").disabled = true;
-    $("beat-start").focus();
-  }
-
-  function beatStart() {
-    if (!Sound.start()) return;
-    var ms = 60000 / BEAT.bpm, first = Sound.now() + 0.6, pageTimes = [];
-    for (var i = 0; i < BEAT.countIn + BEAT.beats; i++) {
-      var when = first + i * ms / 1000;
-      Sound.click(when, i % 4 === 0);
-      pageTimes.push(Sound.toPageTime(when));
-    }
-    beat = { ms: ms, times: pageTimes, taps: [], shown: -1 };
-    $("play").setAttribute("data-beats", pageTimes.map(Math.round).join(","));   // for the tests
-    $("beat-start").hidden = true;
-    $("tap").disabled = false;
-    $("tap").focus();
-    requestAnimationFrame(beatFrame);
-  }
-
-  // Counts "1 2 3 4" on the count-in, then marks each note as its beat comes.
-  function beatFrame() {
-    if (!beat) return;
-    var now = performance.now(), i = -1;
-    beat.times.forEach(function (time, k) { if (now >= time - 40) i = k; });
-    if (i !== beat.shown) {
-      beat.shown = i;
-      $("count").textContent = i >= 0 && i < BEAT.countIn ? String(i + 1) : "";
-      var notes = $("music").querySelectorAll(".abcjs-note");
-      Array.prototype.forEach.call(notes, function (el, k) { el.classList.toggle("now", k === i - BEAT.countIn); });
-    }
-    if (now > beat.times[beat.times.length - 1] + beat.ms) return beatDone();
-    requestAnimationFrame(beatFrame);
-  }
-
-  function beatTap(time) {
-    if (!beat || (beat.taps.length && time - beat.taps[beat.taps.length - 1] < 60)) return;   // one press, once
-    beat.taps.push(time);
-    $("tap").classList.add("down");
-    setTimeout(function () { $("tap").classList.remove("down"); }, 100);
-  }
-  $("tap").addEventListener("pointerdown", function (e) { e.preventDefault(); beatTap(e.timeStamp); });
-  $("tap").addEventListener("click", function (e) { if (e.detail === 0) beatTap(e.timeStamp); });   // Enter on the button
-  document.addEventListener("keydown", function (e) {
-    if (!beat || e.repeat || e.ctrlKey || e.altKey || e.metaKey) return;
-    if (e.code === "Space" || M.keyNote(e.code, 60) !== null) { e.preventDefault(); beatTap(e.timeStamp); }
-  });
-
-  function beatDone() {
-    var b = beat;
-    beat = null;
-    $("tap").disabled = true;
-    var countIn = b.times.slice(0, BEAT.countIn), beats = b.times.slice(BEAT.countIn);
-    var split = countIn[countIn.length - 1] + b.ms / 2;
-    var delay = M.tapDelay(countIn, b.taps.filter(function (x) { return x < split; }), b.ms);
-    var judged = M.judgeTaps(beats, b.taps.filter(function (x) { return x >= split; }), BEAT.window, delay);
-    var score = Math.round(judged.score / BEAT.beats * 100);
-    var marks = judged.offsets.map(function (o) { return o === null ? "✗" : "✓"; }).join(" ");
-    finish(score, function () {
-      return t("beat.result", { hits: judged.hits, total: BEAT.beats }) + (judged.extra > 0 ? " " + t("beat.extra", { n: judged.extra }) : "");
-    }, marks);
-  }
-  $("beat-start").addEventListener("click", beatStart);
-
-  // ---- The result
   function showDone() {
     if (!last) return;
-    $("result").textContent = last.text() + " " + t("score", { score: last.score });
-    $("marks").textContent = last.marks;
-    $("marks").hidden = !last.marks;
+    $("result").textContent = t("score", { score: last.score });
     $("pass-text").textContent = last.passed ? t("passed") : t("not_passed", { pass: PASS });
-    $("new-best").hidden = !last.newBest;           // only when it beat an earlier result
-    $("next-level").hidden = !(last.passed && following(lesson));
+    $("new-best").hidden = !last.newBest;
+    var nxt = find(lesson.next), site = EduGame.site();
+    // On the website, a button to the next lesson; in Kolibri, where a lesson can't open another, its name.
+    $("next-lesson").hidden = !(site && site.next);
+    $("next-name").textContent = nxt && !(site && site.next) ? t("next_named", { name: t(nxt.name) }) : "";
   }
 
-  $("next-level").addEventListener("click", function () { startLesson(following(lesson)); });
-  $("again").addEventListener("click", function () { startLesson(lesson); });
-  $("to-levels").addEventListener("click", function () { showLevels(lesson.id); });
-  $("quit").addEventListener("click", function () { beat = null; EduGame.abandon(); showLevels(lesson.id); });
+  $("again").addEventListener("click", startCheck);
+  $("relearn").addEventListener("click", function () { open(lesson, true); });
+  $("next-lesson").addEventListener("click", function () {
+    var site = EduGame.site();
+    if (site && site.next) EduGame.goTo(site.next);
+  });
+  $("quit").addEventListener("click", function () {
+    stop();
+    if (phase === "check") EduGame.abandon();
+    open(lesson, true);
+  });
 
-  // The keys, in the list the ⌨ button opens (lang/*.json writes the letters each language's keyboards show).
-  EduGame.addKeys({ id: "piano", title: "keys.piano", when: function () { return piano.active; }, keys: [
-    { label: "keys.k_white", does: "keys.t_white" },
-    { label: "keys.k_black", does: "keys.t_black" },
-    { label: "keys.k_octave", does: "keys.t_octave" },
-    { label: "keys.k_buttons", does: "keys.t_buttons" },
+  // The keys, in the list the ⌨ button opens.
+  EduGame.addKeys({ id: "tap", title: "keys.tap_title", when: function () { return !$("work").hidden && !!item && item.kind === "tap"; }, keys: [
+    { label: "keys.k_tap", does: "keys.t_tap" },
+    { label: "keys.k_hold", does: "keys.t_hold" },
     { help: true }
   ] });
-  EduGame.addKeys({ id: "beat", title: "keys.beat", when: function () { return !!lesson && lesson.kind === "beat" && !$("play").hidden; }, keys: [
-    { label: "keys.k_tap", does: "keys.t_tap" },
+  EduGame.addKeys({ id: "answers", title: "keys.answers_title", when: function () { return !$("work").hidden && !!item && item.kind !== "tap"; }, keys: [
+    { label: "keys.k_answers", does: "keys.t_answers" },
     { help: true }
   ] });
 
   EduGame.ready().then(function (info) {
     results = info.results || {};
-    showLevels();
+    var pkg = EduGame.config.package, id = pkg && pkg.config && pkg.config.lesson;
+    open(find(id) || LESSONS[0]);
   });
   // The learner chose another language in Options: redo the words made here.
   EduGame.on("languagechange", function () {
-    piano.relabel();
-    if (!$("levels").hidden) showLevels();
-    else if (!$("done").hidden) showDone();
-    else if (lesson.kind === "beat") $("question").textContent = t("q.beat");
-    else {
-      $("progress").textContent = t("progress", { n: n, total: QUESTIONS });
-      showQuestion();
-    }
-  });
-  EduGame.on("optionchange", function (e) {
-    if (e.key === "help" && !$("play").hidden && lesson.kind !== "beat" && question) showQuestion();
+    $("lesson-title").textContent = t(lesson.name);
+    if (!$("learn").hidden) return showLearn(page);
+    if (!$("done").hidden) return showDone();
+    $("phase").textContent = t(phase === "try" ? "phase.try" : "phase.check");
+    $("phase-about").textContent = t(phase === "try" ? "phase.try_about" : "phase.check_about");
+    $("progress").textContent = t("progress", { n: n, total: items.length });
   });
 })();
