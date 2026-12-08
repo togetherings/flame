@@ -112,34 +112,12 @@
     return Math.max(-most, Math.min(most, median(offsets)));
   }
 
-  /** Judges taps against the beats they should fall on (all in ms), after taking `delay` off each tap.
-      Each beat takes the nearest tap within `window` ms that no beat has taken yet. Taps left over are extra,
-      and each one takes a hit away, so tapping all the time doesn't pass.
-      Returns {hits, extra, score (hits minus extra, at least 0), offsets: per beat, ms or null}. */
-  function judgeTaps(beats, taps, window, delay) {
-    var used = taps.map(function () { return false; });
-    var offsets = beats.map(function (b) {
-      var best = -1;
-      taps.forEach(function (t, i) {
-        if (used[i]) return;
-        var d = Math.abs(t - delay - b);
-        if (d <= window && (best < 0 || d < Math.abs(taps[best] - delay - b))) best = i;
-      });
-      if (best < 0) return null;
-      used[best] = true;
-      return taps[best] - delay - b;
-    });
-    var hits = offsets.filter(function (o) { return o !== null; }).length;
-    var extra = used.filter(function (u) { return !u; }).length;
-    return { hits: hits, extra: extra, score: Math.max(0, hits - extra), offsets: offsets };
-  }
-
   var Music = {
     STEPS: STEPS, KEYS: KEYS, OCTAVE_KEYS: OCTAVE_KEYS,
     parse: parse, name: name, midi: midi, diatonic: diatonic, fromDiatonic: fromDiatonic, abc: abc,
     staffPlace: staffPlace, atPosition: atPosition, pitchClass: pitchClass,
     keyNote: keyNote, shiftOctave: shiftOctave,
-    median: median, tapDelay: tapDelay, judgeTaps: judgeTaps
+    median: median, tapDelay: tapDelay
   };
   if (typeof module !== "undefined" && module.exports) module.exports = Music;
   else root.FlameMusic = Music;

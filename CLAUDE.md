@@ -1,15 +1,21 @@
 # Notes for working on this repository
 
-- FLAME is a **Scored Game** made with EduGame Kit (github.com/togetherings/edugame-kit): one scoreboard per lesson
-  (board ids `staff`, `landmarks`, `beat`: never change one once learners have played), a score in %, 80% passes.
+- FLAME is a **Scored Game** made with EduGame Kit (github.com/togetherings/edugame-kit). **Each lesson is a package**
+  (its own zip, Kolibri resource and scoreboard; `edugame.json` "packages", config `{"lesson": id}`): ids like
+  `rhythm-3` are the scoreboards' names, so never change one after a release. A score in %, 80% passes. A lesson
+  can't open another in Kolibri: the result names the next one; on the website, `EduGame.site().next` is a button.
   Read the kit's docs/MAKING_GAMES.md, docs/HELPER.md (saving) and docs/SCORING.md (scores) before changing saving
   or scoring. **DESIGN.md** has the plan for the lessons, the standards used, and the keyboard layout: keep it up to
   date.
 - **No formats of our own** when a standard exists (owner's rule): music is ABC notation (drawn by abcjs in
   `vendor/abcjs/`), written pitch is step/alter/octave in scientific pitch notation, played pitch is a MIDI note
   number, computer keys are KeyboardEvent `code` values.
-- `js/music.js` has the music basics with no page (Node tests in `tests/unit.js`); `js/sound.js` sound and timing;
-  `js/piano.js` the piano; `game.js` the lessons.
+- `js/lessons.js` has the lessons (Learn pages, what rhythms and questions they use); `js/rhythm.js` makes, writes
+  (ABC) and judges rhythms; `js/music.js` the music basics; all three run in Node (`tests/unit.js`). `js/sound.js`
+  is sound and timing, `game.js` Learn, Try and Check. `js/piano.js` (the piano) waits for the staff lessons: it's
+  in `exclude` until then. `menu.html` and `menu/` are the website's menu (the kit's starter), never in a zip.
+- Focus moves only just after the learner tapped or pressed a key (`focus()` in game.js,
+  `navigator.userActivation.isActive`): Kolibri's frame refuses it otherwise, and the browser test fails on the error. A press ends only the way it started (key or pointer).
 - The game's files are at the top of the repository; `exclude` in `edugame.json` keeps the README, tests and other
   repository files out of the zip.
 - Plain JavaScript that runs on old phones: no build step, no libraries loaded from other servers.
@@ -20,6 +26,7 @@
   owner's permission). Sentence case for everything (titles, buttons, labels too), plain words, active voice, and the
   Oxford comma in English lists. Note names: letters in English, do ré mi in French.
 - Every update: bump `version` in `edugame.json`, add a CHANGELOG section (a plain `## X.Y.Z` heading), and run
-  `edugame check .`, `node tests/unit.js` and `python -m tests.e2e_browser`. GitHub also plays it in a real Kolibri
+  `edugame check .`, `node tests/unit.js` and `python -m tests.e2e_browser` (about 10 minutes: it plays rhythms in
+  real time; `--only lessons` and so on runs a part). GitHub also plays it in a real Kolibri
   and on the Kolibri Games games page.
 - Changes reach `main` through pull requests only; the owner merges and publishes releases (tag `vX.Y.Z`).

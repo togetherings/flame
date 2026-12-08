@@ -6,43 +6,86 @@ plays this game, so the tests can check their best round is kept. (This file is 
 hold(key, ms), js(expression), wait_for(expression), check(condition, what), shot(name).
 game.data is kept from the first visit to the second. Set game.expect_complete = True when
 the first visit should finish the game, to check Kolibri counts it as done. game.where says
-where it plays: "kolibri", "games-page" or "test-page".
+where it plays: "kolibri", "games-page" or "test-page". game.package is the package being
+played (each lesson is one).
 
 When the first visit passes a round, Kolibri puts its own "Resource completed" window over
 the game: finish the round last, and read what you need before then.
 """
 
-PLAYING = "!document.getElementById('play').hidden"
+# Taps a rhythm perfectly: Space on each count-in click and on each note, held to just before the note ends.
+# It reads when each note is due from #work's data-notes and data-count-in, which the game writes when a
+# rhythm starts. Key events made here have the time they're made as their timeStamp, as real ones do.
+AUTOPLAY = """(() => {
+  var w = document.getElementById('work');
+  var notes = JSON.parse(w.getAttribute('data-notes'));
+  var countIn = w.getAttribute('data-count-in').split(',').map(Number);
+  function at(time, fn) { setTimeout(fn, Math.max(0, time - performance.now())); }
+  function key(type) { document.dispatchEvent(new KeyboardEvent(type, { code: 'Space', key: ' ', bubbles: true })); }
+  countIn.forEach(function (time) { at(time, function () { key('keydown'); }); at(time + 80, function () { key('keyup'); }); });
+  notes.forEach(function (n) {
+    at(n[0], function () { key('keydown'); });
+    at(n[1] - 60, function () { key('keyup'); });
+  });
+  return notes.length;
+})()"""
+
+ITEM_READY = ("!document.getElementById('work').hidden && ("
+              "document.querySelector('#answers button.answer:not([disabled])') !== null || "
+              "!document.getElementById('tap-start').hidden)")
+AFTER = "!document.getElementById('after').hidden"
 DONE = "!document.getElementById('done').hidden"
 
 
-def answer_all(game, count=10):
-    """Answers each question right, by the answer the game marks on the music (#music[data-answer])."""
-    for i in range(count):
-        game.check(game.wait_for("document.querySelector('#answers button.answer') !== null"), "question %d shows" % (i + 1))
-        want = game.js("document.getElementById('music').getAttribute('data-answer')")
-        game.click("#answers button.answer[data-answer=%s]" % want)
-        game.wait_for("document.querySelector('#answers button.answer') === null || "
-                      "document.getElementById('music').getAttribute('data-answer') !== %r || %s"
-                      % (want, "!document.getElementById('done').hidden"))
-        game.page.wait_for_timeout(700)
+def do_item(game):
+    """One item of Try or Check, done right: the right answer, or the rhythm tapped on time."""
+    game.check(game.wait_for(ITEM_READY), "an item shows")
+    if game.js("!document.getElementById('tap-box').hidden"):
+        game.click("#tap-start")
+        game.wait_for("document.getElementById('work').hasAttribute('data-notes')")
+        game.js(AUTOPLAY)
+        game.check(game.wait_for(AFTER, timeout=40), "the rhythm finished")
+        said = game.text("#feedback")
+        game.js("document.getElementById('work').removeAttribute('data-notes')")
+        game.click("#go-on")
+        return said
+    want = game.js("document.getElementById('music').getAttribute('data-answer')")
+    game.click("#answers button.answer[data-answer='%s']" % want)
+    game.wait_for("document.getElementById('feedback').textContent !== ''")
+    said = game.text("#feedback")
+    game.page.wait_for_timeout(900)
+    return said
+
+
+def do_check(game):
+    """Skips to the check from the lesson's first page, and does every item right."""
+    game.check(game.wait_for("!document.getElementById('learn').hidden || !document.getElementById('work').hidden"),
+               "the lesson opened")
+    if game.js("!document.getElementById('learn').hidden"):
+        game.click("#learn-skip")
+    total = None
+    while not game.js(DONE):
+        game.wait_for(ITEM_READY + " || " + DONE)
+        if game.js(DONE):
+            break
+        progress = game.text("#progress")
+        said = do_item(game)
+        game.check("Not quite" not in said and "✗" not in game.text("#marks"), "%s: %s" % (progress, said))
+        total = progress
+    return total
 
 
 def first_visit(game):
-    # Lesson 1, The staff: ten questions, all right.
-    game.click("button.level[data-level=staff]")
-    game.check(game.wait_for(PLAYING), "the round started")
-    answer_all(game)
-    game.check(game.wait_for(DONE), "the round finished")
+    game.data["lesson"] = game.package
+    do_check(game)
+    game.check(game.wait_for(DONE), "the check finished")
     result = game.text("#result")
-    game.check("10 of 10" in result and "100%" in result, "all right: %s" % result)
-    game.expect_complete = True       # a passed round sets the status "passed"
+    game.check("100%" in result, "all right: %s" % result)
+    game.expect_complete = True       # a passed check sets the status "passed"
 
 
 def came_back(game):
-    # The learner's best on lesson 1 was kept, and lesson 2 is next.
-    game.wait_for("document.querySelector('button.level[data-level=staff] .status') !== null")
-    status = game.text("button.level[data-level=staff] .status")
-    game.check(status.startswith("Best: 100%"), "came back with: %s" % status)
-    game.check(game.js("document.querySelector('button.level.next').getAttribute('data-level')") == "landmarks",
-               "lesson 2 is next")
+    # The lesson opens on its first Learn page, which shows the learner's best.
+    game.wait_for("document.getElementById('learn-best').textContent !== ''")
+    best = game.text("#learn-best")
+    game.check(best.startswith("Your best: 100%"), "came back with: %s" % best)

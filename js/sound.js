@@ -23,7 +23,8 @@
 
   function frequency(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
 
-  /** Plays a MIDI note now (or at `when`, on the sound clock), for about `seconds`. */
+  /** Plays a MIDI note now (or at `when`, on the sound clock), sounding for `seconds` (0.8 if not given), so a
+      long note sounds long. */
   function note(midi, seconds, when) {
     if (!start()) return;
     var t = when === undefined ? ctx.currentTime : when, len = seconds || 0.8;
@@ -31,12 +32,38 @@
     osc.type = "triangle";
     osc.frequency.value = frequency(midi);
     gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.6, t + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.5, t + 0.01);
+    var settle = Math.min(0.3, len * 0.5);
+    gain.gain.exponentialRampToValueAtTime(0.25, t + settle);
+    gain.gain.setValueAtTime(0.25, t + Math.max(settle, len - 0.06));
     gain.gain.exponentialRampToValueAtTime(0.0001, t + len);
     osc.connect(gain);
     gain.connect(out);
     osc.start(t);
     osc.stop(t + len + 0.05);
+  }
+
+  /** Starts a note now and keeps it sounding until the function it gives back is called (a key held down). */
+  function hold(midi) {
+    if (!start()) return function () {};
+    var t = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain(), done = false;
+    osc.type = "triangle";
+    osc.frequency.value = frequency(midi);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.5, t + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.25, t + 0.3);
+    osc.connect(gain);
+    gain.connect(out);
+    osc.start(t);
+    return function () {
+      if (done) return;
+      done = true;
+      var now = ctx.currentTime;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(Math.max(0.0001, gain.gain.value), now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+      osc.stop(now + 0.1);
+    };
   }
 
   /** A metronome click at `when` on the sound clock; a higher one on the first beat of a bar. */
@@ -63,5 +90,5 @@
     return performance.now() + (when - now() + latency) * 1000;
   }
 
-  root.FlameSound = { start: start, note: note, click: click, now: now, toPageTime: toPageTime };
+  root.FlameSound = { start: start, note: note, hold: hold, click: click, now: now, toPageTime: toPageTime };
 })(this);

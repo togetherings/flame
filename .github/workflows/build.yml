@@ -35,11 +35,11 @@ jobs:
     with:
       browser-tests: python -m tests.e2e_browser --screenshots screenshots   # the game's browser test (Playwright)
       games-page: true                     # also play it on the Kolibri Games games page
-      tests: node tests/unit.js            # the music basics (js/music.js)
+      tests: node tests/unit.js            # the music basics and rhythms (js/music.js, js/rhythm.js, js/lessons.js)
+      kolibri-packages: 1                  # each lesson is a package: a real Kolibri plays the first (the browser test plays most)
+      release-bundles: true                # a release gets a zip of every lesson's zip, per language
     #   each-language: true                # also one zip per language (for games in several languages)
-    #   release-bundles: true              # games with packages: a release gets a zip of zips per language
     #   kolibri: false                     # to skip playing it in a real Kolibri
-    #   kolibri-packages: 1                # for a game with packages: play only the first in Kolibri (default all)
     #   kolibri-jobs: 3                    # ... split between 3 jobs that run at the same time
     #   skip-for: "*.md docs/*"            # files that never reach learners (changing only these skips the slow checks)
 

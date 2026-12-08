@@ -164,13 +164,27 @@ later an option could play the note the instrument actually sounds.
 
 ## Lessons
 
-Ids are the scoreboards' names: never change one after a release. (0.1.0's lessons `staff`, `landmarks`, and `beat`
-are rebuilt as `staff-1`, `staff-2`, and `rhythm-1`; nothing has been released, so nothing is lost.)
+Ids are the scoreboards' names: never change one after a release. (0.1.x's lessons `staff`, `landmarks`, and `beat`
+were removed in 0.2.0, before any release; `staff-1`, `staff-2`, and `rhythm-1` take their place.) Each lesson's
+data is in `js/lessons.js`.
 
-### Rhythm (everyone, first)
+### Rhythm (everyone, first) — built in 0.2.0
 
-On a one-line percussion staff (ABC `clef=perc`). Answers are tapped: Space, a tap on the big button, or any piano
-key. From `rhythm-3` on, how long a key is held counts too, not only when it's pressed.
+On a one-line percussion staff (ABC `clef=perc stafflines=1`). Rhythms are tapped: Space, the big Tap button, or
+any letter key of the piano rows. From `rhythm-3` on, notes of two beats or more must be held for at least 3/4 of
+their length. Each rhythm is two bars, made at random from what the lesson has taught (`js/rhythm.js`): halves and
+longer start on a strong beat, and every rhythm has at least one of the lesson's new note or rest. A tapped note sounds
+while it's held.
+
+- **Learn:** two or three pages, each with an example to **Listen** to (a bar of clicks to count in, then the
+  rhythm, with each note lit as it plays and the count shown).
+- **Try:** two questions and two rhythms (rhythm 1: three rhythms). A wrong answer gets a hint and another go; a
+  rhythm can be listened to first and tried again as often as wanted.
+- **Check:** four questions and four rhythms (rhythm 1: five rhythms at different tempos; the review: four
+  questions and six rhythms, with no Learn or Try). A question is a point, and a rhythm is the share of its notes
+  tapped right (an extra tap takes a note away). The count shows while playing until the learner knows the lesson.
+- **Questions:** "How many beats does the note (or rest) marked ▼ last?" (an ABC annotation marks it), and "How
+  many beats does this bar add up to?" (a bar one beat short, right, or one beat over).
 
 | Id | Lesson | Learn |
 |---|---|---|
@@ -269,14 +283,16 @@ for later.
 
 ## How it's tested
 
-- `node tests/unit.js`: the music basics in `js/music.js` (MIDI numbers, ABC for each octave, staff places on both
-  clefs, the keyboard layout, the count-in delay, judging taps).
-- `python -m tests.e2e_browser`: every language opens and fits a phone; plays every lesson in Chromium on the kit's
-  test page: lesson 1 by its buttons, lesson 2 on the computer keyboard (checking a QWERTY "D" key plays E), and
-  lesson 3 by pressing Space on the beat; checks the saved results.
-- `tests/kolibri_play.py`: the steps the kit's real-Kolibri and games page tests play (lesson 1).
-
-These describe 0.1.x, with its three lessons in one zip. The lessons above replace them.
+- `node tests/unit.js`: `js/music.js` (MIDI numbers, ABC for each octave, staff places on both clefs, the keyboard
+  layout, the count-in delay) and `js/rhythm.js` with `js/lessons.js` (lengths, ABC with beams, ties, and a marked
+  note; tied notes as one tap; judging on time, held long enough, and extra taps; every lesson's rhythms, made 40
+  times each, add up to whole bars, start long notes on strong beats, and have what the lesson teaches).
+- `python -m tests.e2e_browser` (`--only` runs some parts): each lesson served as its own package, as learners get
+  it. Both languages open and fit a phone; every word reads 4.5:1 in both themes. Rhythm 1 the whole way (Learn
+  with Listen, a missed exercise and Try this again, Try, Check at 100%), and the checks of rhythm 3, 5, 6, 7, 8, and
+  the review at 100% (by key presses sent when each note is due). A long note held with a key while the mouse rests
+  on the Tap button's edge. A check done badly scores 0%. French Learn pages.
+- `tests/kolibri_play.py`: the steps the kit's real-Kolibri and games page tests play (the first lesson's check).
 
 ## Accessibility
 
