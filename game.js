@@ -46,10 +46,11 @@
     }
     return list;
   }
-  /** Moves the keyboard to el, but only once the learner has tapped or pressed a key in the game: Kolibri's
-      frame refuses focus before that (Chromium reports it as an error). */
+  /** Moves the keyboard to el, but only just after the learner tapped or pressed a key: Kolibri's frame refuses
+      focus otherwise (Chromium allows it for a few seconds after one, and reports an error after that). A rhythm
+      ends seconds after its Start tap, so if no key was pressed since, the focus stays where it is. */
   function focus(el) {
-    if (!navigator.userActivation || navigator.userActivation.hasBeenActive) el.focus();
+    if (!navigator.userActivation || navigator.userActivation.isActive) el.focus();
   }
   /** Text with **bold**, as nodes: words never go in as HTML. */
   function rich(el, text) {

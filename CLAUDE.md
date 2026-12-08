@@ -14,8 +14,8 @@
   (ABC) and judges rhythms; `js/music.js` the music basics; all three run in Node (`tests/unit.js`). `js/sound.js`
   is sound and timing, `game.js` Learn, Try and Check. `js/piano.js` (the piano) waits for the staff lessons: it's
   in `exclude` until then. `menu.html` and `menu/` are the website's menu (the kit's starter), never in a zip.
-- Focus moves only after the learner has tapped (`focus()` in game.js): Kolibri's frame refuses it before that, and
-  the browser test fails on the error. A press ends only the way it started (key or pointer).
+- Focus moves only just after the learner tapped or pressed a key (`focus()` in game.js,
+  `navigator.userActivation.isActive`): Kolibri's frame refuses it otherwise, and the browser test fails on the error. A press ends only the way it started (key or pointer).
 - The game's files are at the top of the repository; `exclude` in `edugame.json` keeps the README, tests and other
   repository files out of the zip.
 - Plain JavaScript that runs on old phones: no build step, no libraries loaded from other servers.
