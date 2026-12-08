@@ -3,17 +3,17 @@
     "name": "English",
     "dir": "ltr"
   },
-  "_style": "Words players see: sentence case for everything, titles and buttons too (\"Play again\", not \"Play Again\"), plain words, active voice, and the Oxford comma in English lists of three or more. Names keep their capitals: list them in _names, and edugame check won't mention them.",
-  "_names": [
-    "FLAME"
-  ],
+  "_style": "Words players see: sentence case for everything, titles and buttons too (\"Play again\", not \"Play Again\"), plain words, active voice, and the Oxford comma in English lists of three or more. Names keep their capitals and have one agreed name in each language: list them in _names, in groups (EduGame Kit's docs/LANGUAGES.md, \"Names\"). Keyboard keys are the kit's.",
+  "_names": {"Game": ["FLAME"]},
   "_notes": {
     "piano.white": "The letters printed on the keys that play the piano's white keys, left to right: the middle row of letters on this language's usual keyboard, from the key where QWERTY has A to the key where QWERTY has '. Exactly 11, separated by spaces.",
     "piano.black": "The letters on the keys that play the black keys, left to right: on QWERTY W E T Y U O P. Exactly 7, separated by spaces.",
     "piano.octave": "The two keys that move the piano an octave down and up: on QWERTY Z X.",
     "note.C": "Note names: letters in English, do ré mi in French.",
     "learn.rhythm-1.1": "Learn pages: paragraphs are separated by a blank line (\\n\\n), and **bold** marks the words a page teaches.",
-    "count_and": "Said between beats when counting eighth notes: 1 and 2 and."
+    "count_and": "Said between beats when counting eighth notes: 1 and 2 and.",
+    "about": "The About panel (ⓘ in the header): what FLAME is, in a few short paragraphs.",
+    "credits": "The About panel: other people's work FLAME uses. Keep names as they are."
   },
   "note.C": "C",
   "note.D": "D",
@@ -136,6 +136,12 @@
   "learn.rhythm-8.2": "A **tie** is a curved line joining two notes. Play them as one long note, held for both lengths together. A tie can cross a bar line.\n\nHere, a half note is tied over the bar line to another half note: hold it for four beats, and don't tap again where the tie ends.",
   "best_passed": "Your best: {score}%. ✓ Passed",
   "best_short": "Your best: {score}%",
-  "kit.get_title": "Get FLAME",
-  "kit.menu_heading": "Lessons"
+  "kit.menu_heading": "Lessons",
+  "about": [
+    "FLAME teaches you to read music, one small step at a time: first rhythm, then the staff and the notes on a piano.",
+    "Each lesson has three parts. Learn shows and plays the new idea, Practise lets you try it with hints, and Check counts: get 80% to pass. Tap rhythms with the Tap button, the Space bar, or a letter key."
+  ],
+  "credits": [
+    "Music is drawn with abcjs, by Paul Rosen and Gregory Dyke (MIT licence)."
+  ]
 }

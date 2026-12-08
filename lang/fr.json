@@ -124,6 +124,12 @@
   "learn.rhythm-8.2": "Une **liaison** est une ligne courbe qui relie deux notes. Joue-les comme une seule note longue, tenue pendant leurs deux durées. Une liaison peut passer une barre de mesure.\n\nIci, une blanche est liée par-dessus la barre de mesure à une autre blanche : tiens-la quatre temps, et ne tape pas de nouveau à la fin de la liaison.",
   "best_passed": "Ton meilleur : {score} %. ✓ Réussie",
   "best_short": "Ton meilleur : {score} %",
-  "kit.get_title": "Obtenir FLAME",
-  "kit.menu_heading": "Leçons"
+  "kit.menu_heading": "Leçons",
+  "about": [
+    "FLAME t'apprend à lire la musique, une petite étape à la fois : d'abord le rythme, puis la portée et les notes sur un piano.",
+    "Chaque leçon a trois parties. Apprendre montre et fait entendre la nouvelle idée, S'entraîner te laisse l'essayer avec des indices, et Contrôle compte : il faut 80 % pour réussir. Tape les rythmes avec le bouton Taper, la barre d'espace ou une touche de lettre."
+  ],
+  "credits": [
+    "La musique est dessinée avec abcjs, de Paul Rosen et Gregory Dyke (licence MIT)."
+  ]
 }

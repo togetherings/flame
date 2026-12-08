@@ -140,7 +140,6 @@
     "README.md",
     "CHANGELOG.md",
     "CLAUDE.md",
-    "LICENSE",
     "tests/*",
     "screenshots/*",
     "kolibri-screenshots/*",
@@ -151,7 +150,7 @@
   "authors": [
     "togetherings"
   ],
-  "license": "CC-BY-4.0",
+  "license": "MIT",
   "pages": {
     "menu": {
       "page": "menu.html",

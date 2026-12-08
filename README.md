@@ -1,6 +1,6 @@
 # FLAME: Fundamentals of Learning and Applying Musical Elements
 
-**Play it: https://togetherings.github.io/flame/** (once GitHub Pages is turned on)
+**[Play it](https://togetherings.github.io/flame/)** · [Download FLAME](https://github.com/togetherings/flame/releases/latest)
 
 A game for learning to read music: the staff and clefs, note names, and rhythms, and then playing what you read
 on a piano, on the screen or on your computer keyboard. It's for anyone learning an instrument, on their own or
@@ -40,7 +40,7 @@ Z and X move an octave (on a French keyboard, the same keys: Q to Ù, Z to P, W 
 A S D F G H J K L ; '
 ```
 
-## Get the zips
+## Download FLAME
 
 - **To try a change:** the **Actions** tab, the latest **Build** run, then **game-zips** at the bottom.
 - **To use it:** download the bundle from the latest release: a zip of every lesson's zip, in one language or all.
@@ -63,5 +63,5 @@ page. [CLAUDE.md](CLAUDE.md) has the rules the code follows.
 
 ## Licences
 
-FLAME's code and content are under the licence in [LICENSE](LICENSE). It includes
+FLAME's code and content are under the MIT licence ([LICENSE](LICENSE)). It includes
 [abcjs](https://github.com/paulrosen/abcjs) (MIT) to draw music.
