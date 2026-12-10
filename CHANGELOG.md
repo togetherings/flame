@@ -9,8 +9,9 @@
 - **The piano shows each lesson's range**, up to A3 to C6 (treble) and E2 to E4 (bass). The letter keys play 18
   keys; Z and X (or Lower and Higher) move them an octave where the piano shows more, and it says which they play.
 - **The website's menu has a card for each unit**, each numbered from 1. Reviews have a ★ and always take a whole
-  row of their own, below their unit's lessons. Both are EduGame Kit 0.5.2's menu settings (`"numbers": "card"`,
-  `"review": true`), and `menu/menu.js` is the kit's again.
+  row of their own, below their unit's lessons. "Next" is the lesson after the last one done, a review too, and the
+  number keys 1-9 open the lessons in the card you're in. These are EduGame Kit 0.5.2's menu settings (`"numbers":
+  "card"`, `"review": true`), and `menu/menu.js` is the kit's again.
 - EduGame Kit 0.5.2.
 
 ## 0.3.0
