@@ -155,6 +155,9 @@ later an option could play the note the instrument actually sounds.
   no button. The channel's description says which path suits which instrument or voice.
 - The shared lesson **"Which path is yours?"** (a Learn page in The staff and the keyboard) lists instruments and voices
   and the folder each should take next.
+- **The website's menu** has a card for each unit (`group` in each package's `config.menu`, in edugame.json), each
+  numbered from 1. A review has a ★, isn't counted in "x of y done", and takes the whole row when it's alone in its
+  row (its card has an odd number of lessons, two to a row): FLAME's own change to its copy of the kit's `menu.js`.
 - **On the website and in the offline all-lessons copy** (the kit's menu, as LIT has), the menu starts with **"What do
   you play or sing?"**: instruments, voices, "Piano", "Drums and percussion", and "Not sure yet" (treble). The answer
   highlights a path and suggests which key ladder to take first (sharps for strings and guitar, flats for band
@@ -226,10 +229,24 @@ staff yet (sharps and flats come later). Questions come from `js/staffq.js`.
 
 The note names took two lessons, not one (C, D, and E, then F, G, A, and B), for beginners' sake.
 
-### Treble clef and bass clef (parallel; treble is the default)
+### Treble clef and bass clef (parallel; treble is the default) — built in 0.4.0
 
 Each lesson reads notes on the staff and plays them on the piano at once. From the first lesson, playing a note asks
-for the right octave.
+for the right octave. Lessons work as in the staff and keyboard unit (Learn with Show me and "Try it" pages, three
+questions to practise, six in the check, ten in a review), with a clef on the staff and notes named ("G4").
+
+- **Questions** (`js/staffq.js`): play the note shown (its own key, in its own octave); name it (the seven name
+  buttons); which of three notes is the one named; a half step or a whole step between two notes taught. Each
+  lesson asks most about its new notes (`asks`), and pairs and review questions come from every note taught.
+- **The piano** shows each lesson's range: treble C4 to F5, then A3 to C6 for ledger lines and the review; bass C3
+  to F4, then E2 to E4 from the bottom of the staff on. The letter keys play 18 keys from a C (C4 treble, C3 bass);
+  where the piano shows more, **Z and X** (or the Lower and Higher buttons) move them an octave, and the piano says
+  which keys they play.
+- **The C major scale** lessons label each step 1 (whole) or ½ (half). The English pages give the mnemonics for the
+  lines and spaces ("Every Good Boy Does Fine", "FACE", "Good Boys Do Fine Always", "All Cows Eat Grass"); the French
+  pages list the names instead.
+- The two paths match lesson for lesson (a test checks they ask the same kinds of question and have as many Learn
+  pages).
 
 | Treble id | Treble lesson | Bass id | Bass lesson | Learn (both) |
 |---|---|---|---|---|

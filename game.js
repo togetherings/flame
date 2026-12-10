@@ -106,6 +106,27 @@
       label || t(positions.length === 1 ? "music.staff_one" : positions.length ? "music.staff_notes" : "music.staff"),
       130 + 30 * positions.length);       // narrow, so it scales up: notes on a staff need to be big to read
   }
+  /** A staff with a clef and named notes ("G4"), labels above them as in drawStaff. */
+  function drawClef(el, clefName, notes, labels, label) {
+    var body = notes.map(function (n, i) {
+      var l = labels && labels[i] ? labels[i] : null;
+      var text = l === null ? "" : '"^' + (String(l).indexOf(".") > 0 ? t(l) : l).replace(/"/g, "") + '"';
+      return text + M.abc(n);
+    });
+    draw(el, "X:1\nM:none\nL:1/1\n%%stretchlast 1\nK:C clef=" + clefName + "\nx " + (body.join(" ") || "x") + " x\n",
+      label || t(clefName === "bass" ? "music.bass" : "music.treble"), 150 + 30 * notes.length);
+  }
+  /** The note a white key plays, by name ("G4"), or null for a black key. */
+  function whiteName(midi) {
+    if (!Q.isWhite(midi)) return null;
+    return Q.nameOf(midi) + (Math.floor(midi / 12) - 1);
+  }
+  // The piano for a lesson: its range (clef lessons), or C4 to F5 with no names (the staff and keyboard lessons).
+  function showPiano() {
+    var r = lesson.range;
+    if (r) piano.show(r.base, { low: r.low, high: r.high });
+    else piano.show(60, { fixed: true });
+  }
   function noteEls(el) { return el.querySelectorAll(".abcjs-note"); }
   function symbolEls(el) { return el.querySelectorAll(".abcjs-note, .abcjs-rest"); }
   function mark(el, index, cls, on) {
@@ -143,9 +164,10 @@
     if (ex && ex.bars) draw($("learn-music"), R.toAbc(ex.bars, ex.meter), t("music.rhythm"));
     else if (ex) {
       if (ex.staff) drawStaff($("learn-music"), ex.staff, ex.labels);
+      if (ex.notes) drawClef($("learn-music"), lesson.clef, ex.notes, ex.labels);
       if (ex.piano) {
         $("learn-piano-slot").appendChild($("piano"));
-        piano.show(60, { fixed: true });
+        showPiano();
       }
     }
     $("learn-back").hidden = p === 0;
@@ -162,7 +184,8 @@
   $("show-me").addEventListener("click", function () {
     var ex = lesson.learn[page].example, steps = [];
     stopShowing();
-    if (ex.play) ex.staff.forEach(function (p, i) { steps.push({ note: i, keys: [Q.midiAt(p)] }); });
+    if (ex.play && ex.notes) ex.notes.forEach(function (n, i) { steps.push({ note: i, keys: [M.midi(n)] }); });
+    else if (ex.play) ex.staff.forEach(function (p, i) { steps.push({ note: i, keys: [Q.midiAt(p)] }); });
     else ex.show.forEach(function (keys) { steps.push({ keys: keys }); });
     steps.forEach(function (step, k) {
       showing.push(setTimeout(function () {
@@ -244,12 +267,13 @@
   // A notes lesson's questions: kinds from a balanced deck, and each kind's answers from a balanced deck too.
   function noteQuestions(count) {
     var kinds = deck(lesson.questions, count), decks = {}, used = {};
+    var ctx = lesson.clef ? { clef: lesson.clef, pool: lesson.notes, staff: window.FlameLessons.STAFF[lesson.clef], asks: lesson.asks } : null;
     lesson.questions.forEach(function (k) {
       var names = k === "findname" || k === "namekey" ? (lesson.newNames.length ? lesson.newNames : lesson.names) : lesson.names;
-      decks[k] = deck(Q.wants(k, names), count);
+      decks[k] = deck(Q.wants(k, names, ctx), count);
       used[k] = 0;
     });
-    return kinds.map(function (k) { return Q.make(k, decks[k][used[k]++], Math.random, lesson.names); });
+    return kinds.map(function (k) { return Q.make(k, decks[k][used[k]++], Math.random, lesson.names, ctx); });
   }
   // Questions and tapping in turns: question, tapping, question, tapping...
   function mix(qs, taps) {
@@ -302,7 +326,7 @@
     $("tap-box").hidden = item.kind !== "tap";
     if (notesLesson() && lesson.piano) {
       $("work-piano-slot").appendChild($("piano"));
-      piano.show(60, { fixed: true });
+      showPiano();
     } else piano.hide();
     if (item.kind === "tap") showTap();
     else if (RHYTHM_ITEMS[item.kind]) showQuestion();
@@ -341,7 +365,7 @@
     var ok = rhythm ? value === item.answer : Q.right(item, value);
     if (phase === "try" && !ok) {        // Try: say so, and let them try again
       button.disabled = true;
-      say(t("try_again", { hint: t(rhythm ? (item.kind === "bar" ? "hint.bar" : "hint.value") : "hint." + item.kind) }), "bad");
+      say(t("try_again", { hint: rhythm ? t(item.kind === "bar" ? "hint.bar" : "hint.value") : hintFor(item) }), "bad");
       return;
     }
     item.done = true;
@@ -356,12 +380,18 @@
       case "group": return t(q.say === 2 ? "q.group_two" : "q.group_three");
       case "findname": return t("q.findname", { name: t("note." + q.say) });
       case "playhalf": return t("q.playhalf." + q.say);
+      case "findnote": return t("q.findnote", { name: t("note." + q.say) });
       default: return t("q." + q.kind);
     }
   }
+  function hintFor(q) {
+    if (q.kind === "readplay" || q.kind === "readname" || q.kind === "findnote") return t("hint.read_" + q.clef);
+    return t("hint." + q.kind);
+  }
   function optionText(q, o) {
     if (q.kind === "whichgroup") return t(o === 2 ? "a.two" : "a.three");
-    if (q.kind === "namekey") return t("note." + o);
+    if (q.kind === "namekey" || q.kind === "readname") return t("note." + o);
+    if (q.kind === "findnote") return t(["a.first", "a.second", "a.third"][o - 1]);
     if (typeof o === "number") return String(o);
     return t("a." + o);
   }
@@ -369,11 +399,12 @@
     var q = item;
     q.played = [];
     $("question").textContent = questionText(q);
-    if (q.positions) drawStaff($("music"), q.positions);
+    if (q.clef) drawClef($("music"), q.clef, q.notes);
+    else if (q.positions) drawStaff($("music"), q.positions);
     else { $("music").textContent = ""; $("music").removeAttribute("data-abc"); }
     piano.clearAll();
     piano.light(q.lit || []);
-    $("hint").textContent = helpOn() ? t("hint." + q.kind) : "";
+    $("hint").textContent = helpOn() ? hintFor(q) : "";
     (q.options || []).forEach(function (o, i) {
       var b = document.createElement("button");
       b.type = "button";
@@ -394,6 +425,10 @@
     if (phase === "learn") {
       var ex = lesson.learn[page].example;
       if (!ex || !ex.mirror) return;
+      if (lesson.clef) {                                        // named notes on the clef's staff
+        drawClef($("learn-music"), lesson.clef, whiteName(midi) ? [whiteName(midi)] : []);
+        return;
+      }
       for (var p = -2; p <= 10; p++) if (Q.midiAt(p) === midi) drawStaff($("learn-music"), [p]);
       if (!Q.isWhite(midi)) drawStaff($("learn-music"), []);   // black keys come later (sharps and flats)
       return;
@@ -404,7 +439,7 @@
     var ok = item.answer.ok(item.played);
     item.played = [];
     if (phase === "try" && !ok) {
-      say(t("try_again", { hint: t("hint." + item.kind) }), "bad");
+      say(t("try_again", { hint: hintFor(item) }), "bad");
       return;
     }
     item.done = true;

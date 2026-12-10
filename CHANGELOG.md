@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0
+
+- **The treble clef and the bass clef**, two paths side by side (DESIGN.md), in English and French: the clef and its
+  line (G or F); middle C and the two notes next to it; on to five notes in a row; an octave, C to C; the C major
+  scale and its whole and half steps; the rest of the staff; ledger lines; a review each. Questions: play the note
+  shown, name it, find the note named among three, and a half or a whole step between two notes.
+- **The piano shows each lesson's range**, up to A3 to C6 (treble) and E2 to E4 (bass). The letter keys play 18
+  keys; Z and X (or Lower and Higher) move them an octave where the piano shows more, and it says which they play.
+- **The website's menu has a card for each unit**, each numbered from 1. Reviews have a ★ and take the whole row
+  when they're alone in it.
+
 ## 0.3.0
 
 - **The staff and the keyboard**, the second unit (DESIGN.md), in English and French: lines and spaces; up and down;

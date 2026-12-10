@@ -234,6 +234,52 @@ def show_me(page, server_for, shots):
     shot(page, shots, "staff-show-me")
 
 
+def clef_letters(page, server_for, shots):
+    """The treble clef's ledger lines: a wider piano, and X moves the letter keys up an octave to reach C6."""
+    game = open_lesson(page, server_for, "treble-7")
+    game.wait_for("!document.getElementById('learn').hidden")
+    for _ in range(2):
+        game.click("#learn-next")
+    assert game.text(".piano-range") == "Letter keys: C4 to F5", game.text(".piano-range")
+    game.click("#learn-text")                                       # the learner taps the game
+    page.keyboard.press("KeyX")
+    assert game.text(".piano-range") == "Letter keys: C5 to C6", game.text(".piano-range")
+    page.keyboard.press("KeyK")                                     # K is the C an octave above A's
+    assert "c'" in game.js("document.getElementById('learn-music').getAttribute('data-abc')"), "C6 on the staff"
+    shot(page, shots, "treble-ledger")
+
+
+def check_menu(page, shots):
+    """The website's menu: a card for each unit, numbered from 1, and a review alone in its row takes the row."""
+    import functools
+    import http.server
+    import subprocess
+    import tempfile
+    import threading
+    site = tempfile.mkdtemp()
+    subprocess.run(["edugame", "pages", ROOT, "-o", site], check=True, stdout=subprocess.DEVNULL)
+    class Quiet(http.server.SimpleHTTPRequestHandler):
+        def log_message(self, *args):
+            pass
+    handler = functools.partial(Quiet, directory=site)
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        page.goto("http://127.0.0.1:%d/en/" % server.server_port)
+        page.wait_for_selector(".eg-menu-card h2")
+        cards = page.eval_on_selector_all(".eg-menu-card h2", "hs => hs.map(h => h.textContent)")
+        assert cards[:4] == ["Rhythm", "The staff and the keyboard", "Treble clef", "Bass clef"], cards
+        numbers = page.eval_on_selector_all(".eg-menu-card:nth-child(2) .eg-menu-mark", "ms => ms.map(m => m.textContent)")
+        assert numbers[0] == "1" and numbers[-1] == "★", numbers
+        wide = page.eval_on_selector_all("li[data-review]", "ls => ls.map(l => l.className === 'wide')")
+        # Rhythm: 8 lessons, so its review is alone in its row; the others: 7, so they share a row.
+        assert wide == [True, False, False, False], wide
+        if shots:
+            page.screenshot(path=os.path.join(shots, "menu.png"), full_page=True)
+    finally:
+        server.shutdown()
+
+
 def check_mouse_on_button(page, server_for):
     """Long notes held with a key while the mouse rests on the Tap button's edge: pressing shrinks the button,
     which moves its edge from under the mouse. That mustn't let go of the note (it used to)."""
@@ -325,6 +371,10 @@ def main():
                 ("show-me", lambda: show_me(page, server_for, shots)),
                 ("staff-checks", lambda: check_lessons(page, server_for, shots,
                                                        ["staff-2", "staff-3", "staff-4", "staff-5", "staff-6", "staff-7", "staff-r"])),
+                ("clef-checks", lambda: check_lessons(page, server_for, shots,
+                                                      ["treble-%s" % i for i in "1234567r"] + ["bass-%s" % i for i in "1234567r"])),
+                ("clef-letters", lambda: clef_letters(page, server_for, shots)),
+                ("menu", lambda: check_menu(page, shots)),
                 ("play-steps", lambda: testing.play_steps(page, server_for("rhythm-2"), ROOT, shots=shots)),
                 ("learn-and-try", lambda: learn_and_try(page, server_for, shots)),
                 ("lessons", lambda: check_lessons(page, server_for, shots,

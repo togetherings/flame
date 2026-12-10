@@ -36,8 +36,18 @@ it; 80% in the check passes. On the website, a menu lists them.
 7. **Half steps and whole steps,** and which path to take next.
 8. **Review: the staff and the keyboard.**
 
-[DESIGN.md](DESIGN.md) has the plan for the lessons to come (treble and bass clefs, playing, sharps and flats,
-keys), the standards the game uses (ABC notation, MIDI note numbers), and how the computer keyboard plays like a
+**Treble clef** (violin, flute, guitar, higher voices, and others) **or bass clef** (cello, trombone, bass guitar, lower
+voices, and others): two paths side by side, lesson for lesson. Not sure? Start with the treble clef.
+1. **The treble clef and G** / **The bass clef and F.**
+2. **Middle C, D, and E** / **Middle C, B, and A.**
+3. **F and G** / **G and F.**
+4. **A, B, and C** / **E, D, and C.**
+5. **The C major scale.**
+6. **The top of the staff** / **The bottom of the staff.**
+7. **Ledger lines.**
+8. **Review.**
+
+[DESIGN.md](DESIGN.md) has the plan for the lessons to come (playing, sharps and flats, keys), the standards the game uses (ABC notation, MIDI note numbers), and how the computer keyboard plays like a
 piano.
 
 ## Playing the piano on a computer keyboard

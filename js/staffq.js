@@ -10,7 +10,12 @@
      playing:  "direction" (two notes going the same way), "playstep", "group", "findname", "middlec", "playhalf"
    {kind, positions (on the staff), lit (keys lit), say (what the question's words need), answer, options}.
    A playing question's answer is {notes: how many notes it wants, ok: function (played) -> true or false}, and
-   example: notes that answer it (for the tests). */
+   example: notes that answer it (for the tests).
+
+   With a clef (the treble and bass clef lessons), notes are named ("G4"), and ctx says which: {clef, pool (the
+   notes the lesson has taught: pairs for "staffhalf" come from it), staff (every note on the clef's staff, for
+   "findnote"'s other notes)}. Kinds: "readplay" (play the note shown), "readname" (name it), "findnote" (which of
+   three notes is the one named), "staffhalf" (a half step or a whole step between two notes). */
 (function (root) {
   "use strict";
   var M = root.FlameMusic || (typeof require !== "undefined" ? require("./music.js") : null);
@@ -31,10 +36,37 @@
   function only(list) { return { notes: 1, ok: function (played) { return list.indexOf(played[0]) >= 0; } }; }
 
   /** One question of a kind. `want` picks the answer (from a balanced deck); `names` are the note names the
-      lesson has taught. */
-  function make(kind, want, random, names) {
-    var p, q, start, target;
+      lesson has taught; ctx is for questions with a clef (see above). */
+  function make(kind, want, random, names, ctx) {
+    var p, q, start, target, m;
     switch (kind) {
+      case "readplay":        // want: a note ("G4"), shown on the staff; play it, in its own octave
+        m = M.midi(want);
+        return { kind: kind, clef: ctx.clef, notes: [want], answer: only([m]), example: [m] };
+      case "readname":        // want: a note; name it with the seven name buttons
+        return { kind: kind, clef: ctx.clef, notes: [want], answer: M.parse(want).step, options: names.slice() };
+      case "findnote": {      // want: a note; it and two others with other names, in a shuffled row
+        var others = ctx.staff.filter(function (n) { return M.parse(n).step !== M.parse(want).step; });
+        var a = pick(others, random), b;
+        do { b = pick(others, random); } while (M.parse(b).step === M.parse(a).step);
+        var row = [want, a, b];
+        for (var i = 2; i > 0; i--) { var j = Math.floor(random() * (i + 1)), x0 = row[i]; row[i] = row[j]; row[j] = x0; }
+        return { kind: kind, clef: ctx.clef, notes: row, say: M.parse(want).step, answer: row.indexOf(want) + 1, options: [1, 2, 3] };
+      }
+      case "staffhalf": {     // want: "half" or "whole"; two notes a step apart, from the notes taught
+        var pairs = [];
+        ctx.pool.forEach(function (n) {
+          var d = M.diatonic(n);
+          ctx.pool.forEach(function (o) {
+            if (M.diatonic(o) !== d + 1) return;
+            var half = M.midi(o) - M.midi(n) === 1;
+            if (half === (want === "half")) pairs.push([n, o]);
+          });
+        });
+        var pair = pick(pairs, random).slice();
+        if (random() < 0.5) pair.reverse();
+        return { kind: kind, clef: ctx.clef, notes: pair, answer: want, options: ["half", "whole"] };
+      }
       case "linespace":       // want: "line" or "space"; on the staff only (0 to 8)
         do { p = Math.floor(random() * 9); } while ((p % 2 === 0) !== (want === "line"));
         return { kind: kind, positions: [p], answer: want, options: ["line", "space"] };
@@ -101,8 +133,10 @@
   }
 
   /** What a deck of answers for a kind holds, so each comes up as often as the others. */
-  function wants(kind, names) {
+  function wants(kind, names, ctx) {
     switch (kind) {
+      case "readplay": case "readname": case "findnote": return ctx.asks.slice();
+      case "staffhalf": return ["half", "whole"];
       case "linespace": return ["line", "space"];
       case "whichline": return [0, 1, 2, 3, 4, 5, 6, 7, 8];
       case "higher": return ["higher", "lower"];
