@@ -201,7 +201,7 @@ test("every lesson's Learn examples add up to whole bars", function () {
 
 test("every lesson's next lesson exists, or is a lesson still to build", function () {
   L.LESSONS.forEach(function (lesson) {
-    assert.ok(L.find(lesson.next) || lesson.next === "treble-1", lesson.id + " -> " + lesson.next);
+    assert.ok(L.find(lesson.next) || lesson.next === "keys-1", lesson.id + " -> " + lesson.next);
   });
 });
 
@@ -273,7 +273,7 @@ test("every kind of question, made 50 times for each answer, is right about its 
 });
 
 test("every notes lesson asks only kinds of question that exist, about names it has taught", function () {
-  L.LESSONS.filter(function (l) { return l.kind === "notes"; }).forEach(function (lesson) {
+  L.LESSONS.filter(function (l) { return l.kind === "notes" && !l.clef; }).forEach(function (lesson) {
     lesson.questions.forEach(function (k) { Q.wants(k, lesson.names); });
     lesson.newNames.forEach(function (n) { assert.ok(lesson.names.indexOf(n) >= 0, lesson.id + ": " + n); });
     if (lesson.questions.indexOf("namekey") >= 0 || lesson.questions.indexOf("findname") >= 0) assert.ok(lesson.names.length, lesson.id);
@@ -283,6 +283,64 @@ test("every notes lesson asks only kinds of question that exist, about names it 
       (ex.staff || []).forEach(function (p) { var m = Q.midiAt(p); assert.ok(m >= Q.LOW && m <= Q.HIGH, lesson.id + ": staff note on the piano"); });
       (ex.show || []).forEach(function (keys) { keys.forEach(function (m) { assert.ok(m >= Q.LOW && m <= Q.HIGH, lesson.id); }); });
       if (ex.play) assert.ok(ex.staff && ex.staff.length && ex.piano, lesson.id + ": Show me plays staff notes on the piano");
+    });
+  });
+});
+
+// ---- The treble and bass clefs
+
+test("the clefs' staves: treble E4 to F5, bass G2 to A3, and middle C between them", function () {
+  assert.deepStrictEqual(L.STAFF.treble, ["E4", "F4", "G4", "A4", "B4", "C5", "D5", "E5", "F5"]);
+  assert.deepStrictEqual(L.STAFF.bass, ["G2", "A2", "B2", "C3", "D3", "E3", "F3", "G3", "A3"]);
+  assert.strictEqual(M.staffPlace("G4", "treble").position, 2);   // the treble clef's line
+  assert.strictEqual(M.staffPlace("F3", "bass").position, 6);     // the bass clef's line
+});
+
+test("the treble and bass paths go side by side: same number of lessons, same kinds of question", function () {
+  for (var i = 1; i <= 7; i++) {
+    var tr = L.find("treble-" + i), ba = L.find("bass-" + i);
+    assert.deepStrictEqual(tr.questions, ba.questions, "lesson " + i);
+    assert.strictEqual(tr.learn.length, ba.learn.length, "lesson " + i + "'s Learn pages");
+  }
+  assert.ok(L.find("treble-r").review && L.find("bass-r").review);
+});
+
+test("every clef lesson's questions, made 30 times for each note it asks about, are right, on its piano", function () {
+  var random = R.seeded(5);
+  L.LESSONS.filter(function (l) { return l.clef; }).forEach(function (lesson) {
+    var ctx = { clef: lesson.clef, pool: lesson.notes, staff: L.STAFF[lesson.clef], asks: lesson.asks };
+    function onPiano(m) { return m >= lesson.range.low && m <= lesson.range.high; }
+    lesson.asks.forEach(function (n) { assert.ok(lesson.notes.indexOf(n) >= 0, lesson.id + " asks about " + n + ", which it taught"); });
+    lesson.notes.forEach(function (n) { assert.ok(onPiano(M.midi(n)), lesson.id + ": " + n + " on its piano"); });
+    lesson.learn.forEach(function (page) {
+      (page.example && page.example.notes || []).forEach(function (n) { assert.ok(onPiano(M.midi(n)), lesson.id + ": " + n); });
+    });
+    assert.strictEqual(lesson.range.base % 12, 0, lesson.id + ": the letter keys start on a C");
+    lesson.questions.forEach(function (kind) {
+      Q.wants(kind, lesson.names, ctx).forEach(function (want) {
+        for (var k = 0; k < 30; k++) {
+          var q = Q.make(kind, want, random, lesson.names, ctx), what = lesson.id + " " + kind + " " + JSON.stringify(q);
+          assert.strictEqual(q.clef, lesson.clef, what);
+          if (q.example) {
+            q.example.forEach(function (m) { assert.ok(onPiano(m), "on the piano: " + what); });
+            assert.ok(q.answer.ok(q.example), what);
+            assert.ok(!q.answer.ok([q.example[0] + 12]) && !q.answer.ok([q.example[0] + 1]), "only its own key: " + what);
+          }
+          if (q.options) assert.ok(q.options.map(String).indexOf(String(q.answer)) >= 0, what);
+          if (kind === "readplay") assert.strictEqual(q.example[0], M.midi(q.notes[0]), what);
+          if (kind === "readname") assert.strictEqual(q.answer, M.parse(q.notes[0]).step, what);
+          if (kind === "findnote") {
+            assert.strictEqual(M.parse(q.notes[q.answer - 1]).step, q.say, what);
+            assert.strictEqual(q.notes.filter(function (n) { return M.parse(n).step === q.say; }).length, 1, "one note by that name: " + what);
+          }
+          if (kind === "staffhalf") {
+            var lo = Math.min(M.midi(q.notes[0]), M.midi(q.notes[1])), hi = Math.max(M.midi(q.notes[0]), M.midi(q.notes[1]));
+            assert.strictEqual(Math.abs(M.diatonic(q.notes[0]) - M.diatonic(q.notes[1])), 1, "a step: " + what);
+            assert.strictEqual(hi - lo === 1 ? "half" : "whole", q.answer, what);
+            q.notes.forEach(function (n) { assert.ok(lesson.notes.indexOf(n) >= 0, "taught: " + what); });
+          }
+        }
+      });
     });
   });
 });

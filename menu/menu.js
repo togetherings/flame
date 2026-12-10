@@ -4,6 +4,8 @@
   EduGame.complete()). Each is one button; done ones get a tick, and the first one not done is "Next". Every one stays
   open.
 
+  FLAME: each unit (rhythm, the staff and the keyboard, ...) is a card of its own, numbered from 1.
+
   Cards: the packages are in the first card ("kit.menu_heading"), unless a package names a group: any name, and each
   group is a card of its own, titled by the word "menu.<group>_heading" in lang/ ("menu.physical_heading"), in the
   order the packages come. pages.menu.groups in edugame.json can set their order, another title word, or "count": false
@@ -13,6 +15,8 @@
     "menu": { "wide": true, "count": false, "mark": "★", "group": "physical", "heading": "menu.europe",
               "picture": "maps/france/flag.svg" }
     wide     take a whole row (like a review after the lessons it covers)
+    review   a review: when it's alone in its row (its card has an odd number of packages, two to a row), it takes
+             the whole row (FLAME's own; not in the kit's starter menu)
     count    false: not counted in "3 of 8 done"
     mark     what shows in its circle instead of its place in the list
     group    the card it's in (any name: see Cards above)
@@ -40,7 +44,7 @@
     var done = make("span", "eg-menu-done");
     if (counted) { top.appendChild(done); }
     box.appendChild(top);
-    return { box: box, done: done, counted: counted, blocks: [], n: [0, 0] };
+    return { box: box, done: done, counted: counted, blocks: [], n: [0, 0], number: 0 };
   }
   function block(c, heading) {
     var last = c.blocks[c.blocks.length - 1];
@@ -94,7 +98,7 @@
     site.packages.forEach(function (pkg) {
       var opts = (pkg.config && pkg.config.menu) || {}, c = cards[opts.group || ""] || cards[""];
       var numbered = !opts.mark && !opts.picture;
-      if (numbered) { n++; }
+      if (numbered) { n++; c.number++; }        // FLAME: numbers start again at 1 in each card
       if (opts.count !== false && c.counted) { c.n[1]++; if (pkg.done) { c.n[0]++; } }
       var b = make("button", "eg-menu-item" + (pkg.done ? " done" : "") + (opts.wide ? " wide" : ""));
       b.type = "button";
@@ -107,7 +111,7 @@
         img.src = pkg.url + opts.picture;
         mark.appendChild(img);
       } else {
-        mark = make("span", "eg-menu-mark", pkg.done ? "✓" : (opts.mark || String(n)));
+        mark = make("span", "eg-menu-mark", pkg.done ? "✓" : (opts.mark || String(c.number)));
         mark.className += " eg-symbol-ok";
       }
       mark.setAttribute("aria-hidden", "true");
@@ -125,6 +129,7 @@
       b.appendChild(text);
       b.addEventListener("click", function () { EduGame.goTo(pkg.url); });
       var li = make("li", opts.wide ? "wide" : null);
+      if (opts.review) { li.setAttribute("data-review", ""); }
       li.appendChild(b);
       var bl = block(c, opts.heading || null);
       bl.ul.appendChild(li);
@@ -137,6 +142,9 @@
       if (!c.blocks.length) { return; }        // an empty card (no packages in this language)
       c.blocks.forEach(function (b) {          // a heading with one package: the whole row
         if (b.heading && b.ul.children.length === 1) { b.ul.firstChild.className = "wide"; }
+        // FLAME: a review alone in its row (an odd number in its list, two to a row) takes the whole row
+        var last = b.ul.lastChild;
+        if (last && last.hasAttribute("data-review") && b.ul.children.length % 2 === 1) { last.className = "wide"; }
       });
       c.done.textContent = t("kit.menu_done", { n: c.n[0], total: c.n[1] });
       if (id === "") { c.done.id = "egMenuDone"; }

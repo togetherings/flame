@@ -148,12 +148,104 @@
       review: true, practise: { questions: 0 }, check: { questions: 10 }, names: ALL, newNames: ALL })
   );
 
+  // ---- The treble clef and the bass clef: two paths side by side, each lesson's purpose and pace the same as its
+  // partner's. "notes" lessons with a clef: notes are named ("G4"). notes: every note taught so far on this staff
+  // (staffhalf's pairs come from them); asks: the notes the lesson asks most about; range: the piano's keys, and
+  // where the letter keys start. A Learn example: {notes, labels, play, piano, mirror} on the lesson's clef.
+  function clef(id, name, next, clefName, notesTaught, asks, questions, range, learn, more) {
+    return notes(id, name, next, questions, learn, (function () {
+      var o = { clef: clefName, notes: notesTaught, asks: asks, names: ALL, range: range };
+      Object.keys(more || {}).forEach(function (k) { o[k] = more[k]; });
+      return o;
+    })());
+  }
+  function span(from, to) {          // the white keys' notes from one to another, "C4" to "C5"
+    var steps = ["C", "D", "E", "F", "G", "A", "B"], out = [];
+    var d = steps.indexOf(from[0]) + 7 * Number(from.slice(1)), end = steps.indexOf(to[0]) + 7 * Number(to.slice(1));
+    for (; d <= end; d++) out.push(steps[d % 7] + Math.floor(d / 7));
+    return out;
+  }
+  var STEPS_LABELS = ["", "1", "1", "½", "1", "1", "1", "½"];   // whole steps (1) and half steps (½) of a major scale
+  var T_RANGE = { low: 60, high: 77, base: 60 }, T_WIDE = { low: 57, high: 84, base: 60 };
+  var B_RANGE = { low: 48, high: 65, base: 48 }, B_WIDE = { low: 40, high: 64, base: 48 };
+  var T = "treble", B = "bass", READ = ["readname", "readplay"], READ_HALF = ["readname", "readplay", "staffhalf"];
+  LESSONS.push(
+    clef("treble-1", "lesson.treble-1", "treble-2", T, ["G4"], ["G4"], ["findnote", "readplay"], T_RANGE, [
+      { text: "learn.treble-1.1", example: { notes: ["G4"], play: true, piano: true } },
+      { text: "learn.treble-1.2", example: { notes: ["E4", "G4", "B4"], labels: ["", "note.G", ""], play: true, piano: true } },
+      { text: "learn.mirror_clef", example: { notes: [], piano: true, mirror: true } }
+    ]),
+    clef("treble-2", "lesson.treble-2", "treble-3", T, span("C4", "E4").concat(["G4"]), ["C4", "D4", "E4"], READ, T_RANGE, [
+      { text: "learn.treble-2.1", example: { notes: ["C4"], play: true, piano: true } },
+      { text: "learn.treble-2.2", example: { notes: ["C4", "D4", "E4"], labels: ["note.C", "note.D", "note.E"], play: true, piano: true } }
+    ]),
+    clef("treble-3", "lesson.treble-3", "treble-4", T, span("C4", "G4"), ["F4", "G4", "F4", "E4"], READ_HALF, T_RANGE, [
+      { text: "learn.treble-3.1", example: { notes: ["E4", "F4"], labels: ["note.E", "note.F"], play: true, piano: true } },
+      { text: "learn.treble-3.2", example: { notes: span("C4", "G4"), play: true, piano: true } }
+    ]),
+    clef("treble-4", "lesson.treble-4", "treble-5", T, span("C4", "C5"), ["A4", "B4", "C5"], READ_HALF, T_RANGE, [
+      { text: "learn.treble-4.1", example: { notes: ["G4", "A4", "B4", "C5"], labels: ["note.G", "note.A", "note.B", "note.C"], play: true, piano: true } },
+      { text: "learn.treble-4.2", example: { notes: ["B4", "C5"], labels: ["note.B", "note.C"], play: true, piano: true } }
+    ]),
+    clef("treble-5", "lesson.treble-5", "treble-6", T, span("C4", "C5"), span("C4", "C5"), ["readplay", "staffhalf", "readname"], T_RANGE, [
+      { text: "learn.treble-5.1", example: { notes: span("C4", "C5"), play: true, piano: true } },
+      { text: "learn.scale_steps", example: { notes: span("C4", "C5"), labels: STEPS_LABELS, play: true, piano: true } }
+    ]),
+    clef("treble-6", "lesson.treble-6", "treble-7", T, span("C4", "F5"), ["D5", "E5", "F5"], READ_HALF, T_RANGE, [
+      { text: "learn.treble-6.1", example: { notes: ["C5", "D5", "E5", "F5"], labels: ["note.C", "note.D", "note.E", "note.F"], play: true, piano: true } },
+      { text: "learn.treble-6.2", example: { notes: ["E4", "G4", "B4", "D5", "F5", "F4", "A4", "C5", "E5"], play: true, piano: true } }
+    ]),
+    clef("treble-7", "lesson.treble-7", "treble-r", T, span("A3", "C6"), ["A3", "B3", "C4", "G5", "A5", "B5", "C6"], READ, T_WIDE, [
+      { text: "learn.treble-7.1", example: { notes: ["C4", "B3", "A3"], labels: ["note.C", "note.B", "note.A"], play: true, piano: true } },
+      { text: "learn.treble-7.2", example: { notes: ["F5", "G5", "A5", "B5", "C6"], labels: ["note.F", "note.G", "note.A", "note.B", "note.C"], play: true, piano: true } },
+      { text: "learn.mirror_clef", example: { notes: [], piano: true, mirror: true } }
+    ]),
+    clef("treble-r", "lesson.treble-r", "keys-1", T, span("A3", "C6"), span("A3", "C6"), ["readname", "readplay", "findnote", "staffhalf"], T_WIDE, [],
+      { review: true, practise: { questions: 0 }, check: { questions: 10 } }),
+
+    clef("bass-1", "lesson.bass-1", "bass-2", B, ["F3"], ["F3"], ["findnote", "readplay"], B_RANGE, [
+      { text: "learn.bass-1.1", example: { notes: ["F3"], play: true, piano: true } },
+      { text: "learn.bass-1.2", example: { notes: ["D3", "F3", "A3"], labels: ["", "note.F", ""], play: true, piano: true } },
+      { text: "learn.mirror_clef", example: { notes: [], piano: true, mirror: true } }
+    ]),
+    clef("bass-2", "lesson.bass-2", "bass-3", B, ["A3", "B3", "C4", "F3"], ["C4", "B3", "A3"], READ, B_RANGE, [
+      { text: "learn.bass-2.1", example: { notes: ["C4"], play: true, piano: true } },
+      { text: "learn.bass-2.2", example: { notes: ["C4", "B3", "A3"], labels: ["note.C", "note.B", "note.A"], play: true, piano: true } }
+    ]),
+    clef("bass-3", "lesson.bass-3", "bass-4", B, span("F3", "C4"), ["G3", "F3", "G3", "B3"], READ_HALF, B_RANGE, [
+      { text: "learn.bass-3.1", example: { notes: ["A3", "G3", "F3"], labels: ["note.A", "note.G", "note.F"], play: true, piano: true } },
+      { text: "learn.bass-3.2", example: { notes: span("F3", "C4"), play: true, piano: true } }
+    ]),
+    clef("bass-4", "lesson.bass-4", "bass-5", B, span("C3", "C4"), ["E3", "D3", "C3"], READ_HALF, B_RANGE, [
+      { text: "learn.bass-4.1", example: { notes: ["F3", "E3", "D3", "C3"], labels: ["note.F", "note.E", "note.D", "note.C"], play: true, piano: true } },
+      { text: "learn.bass-4.2", example: { notes: span("C3", "C4").reverse(), play: true, piano: true } }
+    ]),
+    clef("bass-5", "lesson.bass-5", "bass-6", B, span("C3", "C4"), span("C3", "C4"), ["readplay", "staffhalf", "readname"], B_RANGE, [
+      { text: "learn.bass-5.1", example: { notes: span("C3", "C4"), play: true, piano: true } },
+      { text: "learn.scale_steps", example: { notes: span("C3", "C4"), labels: STEPS_LABELS, play: true, piano: true } }
+    ]),
+    clef("bass-6", "lesson.bass-6", "bass-7", B, span("G2", "C4"), ["B2", "A2", "G2"], READ_HALF, B_WIDE, [
+      { text: "learn.bass-6.1", example: { notes: ["C3", "B2", "A2", "G2"], labels: ["note.C", "note.B", "note.A", "note.G"], play: true, piano: true } },
+      { text: "learn.bass-6.2", example: { notes: ["G2", "B2", "D3", "F3", "A3", "A2", "C3", "E3", "G3"], play: true, piano: true } }
+    ]),
+    clef("bass-7", "lesson.bass-7", "bass-r", B, span("E2", "E4"), ["F2", "E2", "G2", "C4", "D4", "E4"], READ, B_WIDE, [
+      { text: "learn.bass-7.1", example: { notes: ["G2", "F2", "E2"], labels: ["note.G", "note.F", "note.E"], play: true, piano: true } },
+      { text: "learn.bass-7.2", example: { notes: ["B3", "C4", "D4", "E4"], labels: ["note.B", "note.C", "note.D", "note.E"], play: true, piano: true } },
+      { text: "learn.mirror_clef", example: { notes: [], piano: true, mirror: true } }
+    ]),
+    clef("bass-r", "lesson.bass-r", "keys-1", B, span("E2", "E4"), span("E2", "E4"), ["readname", "readplay", "findnote", "staffhalf"], B_WIDE, [],
+      { review: true, practise: { questions: 0 }, check: { questions: 10 } })
+  );
+
+  // Every note on each clef's staff, bottom line to top line: findnote's other notes come from these.
+  var STAFF = { treble: span("E4", "F5"), bass: span("G2", "A3") };
+
   function find(id) {
     for (var i = 0; i < LESSONS.length; i++) if (LESSONS[i].id === id) return LESSONS[i];
     return null;
   }
 
-  var Lessons = { LESSONS: LESSONS, find: find };
+  var Lessons = { LESSONS: LESSONS, STAFF: STAFF, find: find };
   if (typeof module !== "undefined" && module.exports) module.exports = Lessons;
   else root.FlameLessons = Lessons;
 })(this);

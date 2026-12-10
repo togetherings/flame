@@ -14,8 +14,11 @@
   (ABC) and judges rhythms; `js/staffq.js` makes the staff and keyboard lessons' questions; `js/music.js` the music
   basics; all four run in Node (`tests/unit.js`). `js/sound.js` is sound and timing, `js/piano.js` the piano (keys
   carry data-midi; lit keys get a mark as well as a colour), `game.js` Learn, Try and Check for both kinds of
-  lesson ("notes" lessons, and rhythm ones). `menu.html` and `menu/` are the website's menu (the kit's starter),
-  never in a zip.
+  lesson ("notes" lessons, with or without a clef, and rhythm ones). `menu.html` and `menu/` are the website's menu
+  (the kit's starter, never in a zip); FLAME's `menu/menu.js` numbers each unit's card from 1 and widens a review
+  alone in its row (`"review": true` in its package's `config.menu`): keep those when updating it from the kit.
+- A new lesson needs: its data in `js/lessons.js`, its package in `edugame.json` (with `config.menu.group`, its
+  unit's card), its board name in `scoring.boards.names`, and its words in every `lang/*.json`.
 - The browser test answers questions from `#music`'s `data-answer` (a button) or `data-play` (keys to play): keep
   them when changing questions.
 - Focus moves only just after the learner tapped or pressed a key (`focus()` in game.js,

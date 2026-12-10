@@ -2,7 +2,7 @@
   "format": 1,
   "type": "scored",
   "id": "org.togetherings.flame",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "languages": [
     "en",
     "fr"
@@ -57,7 +57,23 @@
         "staff-5": "lesson.staff-5",
         "staff-6": "lesson.staff-6",
         "staff-7": "lesson.staff-7",
-        "staff-r": "lesson.staff-r"
+        "staff-r": "lesson.staff-r",
+        "treble-1": "lesson.treble-1",
+        "treble-2": "lesson.treble-2",
+        "treble-3": "lesson.treble-3",
+        "treble-4": "lesson.treble-4",
+        "treble-5": "lesson.treble-5",
+        "treble-6": "lesson.treble-6",
+        "treble-7": "lesson.treble-7",
+        "treble-r": "lesson.treble-r",
+        "bass-1": "lesson.bass-1",
+        "bass-2": "lesson.bass-2",
+        "bass-3": "lesson.bass-3",
+        "bass-4": "lesson.bass-4",
+        "bass-5": "lesson.bass-5",
+        "bass-6": "lesson.bass-6",
+        "bass-7": "lesson.bass-7",
+        "bass-r": "lesson.bass-r"
       },
       "total": {
         "label": "all_lessons_board",
@@ -76,7 +92,10 @@
       "title": "lesson.rhythm-1",
       "description": "lesson.rhythm-1.about",
       "config": {
-        "lesson": "rhythm-1"
+        "lesson": "rhythm-1",
+        "menu": {
+          "group": "rhythm"
+        }
       }
     },
     {
@@ -84,7 +103,10 @@
       "title": "lesson.rhythm-2",
       "description": "lesson.rhythm-2.about",
       "config": {
-        "lesson": "rhythm-2"
+        "lesson": "rhythm-2",
+        "menu": {
+          "group": "rhythm"
+        }
       }
     },
     {
@@ -92,7 +114,10 @@
       "title": "lesson.rhythm-3",
       "description": "lesson.rhythm-3.about",
       "config": {
-        "lesson": "rhythm-3"
+        "lesson": "rhythm-3",
+        "menu": {
+          "group": "rhythm"
+        }
       }
     },
     {
@@ -100,7 +125,10 @@
       "title": "lesson.rhythm-4",
       "description": "lesson.rhythm-4.about",
       "config": {
-        "lesson": "rhythm-4"
+        "lesson": "rhythm-4",
+        "menu": {
+          "group": "rhythm"
+        }
       }
     },
     {
@@ -108,7 +136,10 @@
       "title": "lesson.rhythm-5",
       "description": "lesson.rhythm-5.about",
       "config": {
-        "lesson": "rhythm-5"
+        "lesson": "rhythm-5",
+        "menu": {
+          "group": "rhythm"
+        }
       }
     },
     {
@@ -116,7 +147,10 @@
       "title": "lesson.rhythm-6",
       "description": "lesson.rhythm-6.about",
       "config": {
-        "lesson": "rhythm-6"
+        "lesson": "rhythm-6",
+        "menu": {
+          "group": "rhythm"
+        }
       }
     },
     {
@@ -124,7 +158,10 @@
       "title": "lesson.rhythm-7",
       "description": "lesson.rhythm-7.about",
       "config": {
-        "lesson": "rhythm-7"
+        "lesson": "rhythm-7",
+        "menu": {
+          "group": "rhythm"
+        }
       }
     },
     {
@@ -132,7 +169,10 @@
       "title": "lesson.rhythm-8",
       "description": "lesson.rhythm-8.about",
       "config": {
-        "lesson": "rhythm-8"
+        "lesson": "rhythm-8",
+        "menu": {
+          "group": "rhythm"
+        }
       }
     },
     {
@@ -140,7 +180,13 @@
       "title": "lesson.rhythm-r",
       "description": "lesson.rhythm-r.about",
       "config": {
-        "lesson": "rhythm-r"
+        "lesson": "rhythm-r",
+        "menu": {
+          "group": "rhythm",
+          "mark": "★",
+          "review": true,
+          "count": false
+        }
       }
     },
     {
@@ -148,7 +194,10 @@
       "title": "lesson.staff-1",
       "description": "lesson.staff-1.about",
       "config": {
-        "lesson": "staff-1"
+        "lesson": "staff-1",
+        "menu": {
+          "group": "staff"
+        }
       }
     },
     {
@@ -156,7 +205,10 @@
       "title": "lesson.staff-2",
       "description": "lesson.staff-2.about",
       "config": {
-        "lesson": "staff-2"
+        "lesson": "staff-2",
+        "menu": {
+          "group": "staff"
+        }
       }
     },
     {
@@ -164,7 +216,10 @@
       "title": "lesson.staff-3",
       "description": "lesson.staff-3.about",
       "config": {
-        "lesson": "staff-3"
+        "lesson": "staff-3",
+        "menu": {
+          "group": "staff"
+        }
       }
     },
     {
@@ -172,7 +227,10 @@
       "title": "lesson.staff-4",
       "description": "lesson.staff-4.about",
       "config": {
-        "lesson": "staff-4"
+        "lesson": "staff-4",
+        "menu": {
+          "group": "staff"
+        }
       }
     },
     {
@@ -180,7 +238,10 @@
       "title": "lesson.staff-5",
       "description": "lesson.staff-5.about",
       "config": {
-        "lesson": "staff-5"
+        "lesson": "staff-5",
+        "menu": {
+          "group": "staff"
+        }
       }
     },
     {
@@ -188,7 +249,10 @@
       "title": "lesson.staff-6",
       "description": "lesson.staff-6.about",
       "config": {
-        "lesson": "staff-6"
+        "lesson": "staff-6",
+        "menu": {
+          "group": "staff"
+        }
       }
     },
     {
@@ -196,7 +260,10 @@
       "title": "lesson.staff-7",
       "description": "lesson.staff-7.about",
       "config": {
-        "lesson": "staff-7"
+        "lesson": "staff-7",
+        "menu": {
+          "group": "staff"
+        }
       }
     },
     {
@@ -204,7 +271,195 @@
       "title": "lesson.staff-r",
       "description": "lesson.staff-r.about",
       "config": {
-        "lesson": "staff-r"
+        "lesson": "staff-r",
+        "menu": {
+          "group": "staff",
+          "mark": "★",
+          "review": true,
+          "count": false
+        }
+      }
+    },
+    {
+      "id": "treble-1",
+      "title": "lesson.treble-1",
+      "description": "lesson.treble-1.about",
+      "config": {
+        "lesson": "treble-1",
+        "menu": {
+          "group": "treble"
+        }
+      }
+    },
+    {
+      "id": "treble-2",
+      "title": "lesson.treble-2",
+      "description": "lesson.treble-2.about",
+      "config": {
+        "lesson": "treble-2",
+        "menu": {
+          "group": "treble"
+        }
+      }
+    },
+    {
+      "id": "treble-3",
+      "title": "lesson.treble-3",
+      "description": "lesson.treble-3.about",
+      "config": {
+        "lesson": "treble-3",
+        "menu": {
+          "group": "treble"
+        }
+      }
+    },
+    {
+      "id": "treble-4",
+      "title": "lesson.treble-4",
+      "description": "lesson.treble-4.about",
+      "config": {
+        "lesson": "treble-4",
+        "menu": {
+          "group": "treble"
+        }
+      }
+    },
+    {
+      "id": "treble-5",
+      "title": "lesson.treble-5",
+      "description": "lesson.treble-5.about",
+      "config": {
+        "lesson": "treble-5",
+        "menu": {
+          "group": "treble"
+        }
+      }
+    },
+    {
+      "id": "treble-6",
+      "title": "lesson.treble-6",
+      "description": "lesson.treble-6.about",
+      "config": {
+        "lesson": "treble-6",
+        "menu": {
+          "group": "treble"
+        }
+      }
+    },
+    {
+      "id": "treble-7",
+      "title": "lesson.treble-7",
+      "description": "lesson.treble-7.about",
+      "config": {
+        "lesson": "treble-7",
+        "menu": {
+          "group": "treble"
+        }
+      }
+    },
+    {
+      "id": "treble-r",
+      "title": "lesson.treble-r",
+      "description": "lesson.treble-r.about",
+      "config": {
+        "lesson": "treble-r",
+        "menu": {
+          "group": "treble",
+          "mark": "★",
+          "review": true,
+          "count": false
+        }
+      }
+    },
+    {
+      "id": "bass-1",
+      "title": "lesson.bass-1",
+      "description": "lesson.bass-1.about",
+      "config": {
+        "lesson": "bass-1",
+        "menu": {
+          "group": "bass"
+        }
+      }
+    },
+    {
+      "id": "bass-2",
+      "title": "lesson.bass-2",
+      "description": "lesson.bass-2.about",
+      "config": {
+        "lesson": "bass-2",
+        "menu": {
+          "group": "bass"
+        }
+      }
+    },
+    {
+      "id": "bass-3",
+      "title": "lesson.bass-3",
+      "description": "lesson.bass-3.about",
+      "config": {
+        "lesson": "bass-3",
+        "menu": {
+          "group": "bass"
+        }
+      }
+    },
+    {
+      "id": "bass-4",
+      "title": "lesson.bass-4",
+      "description": "lesson.bass-4.about",
+      "config": {
+        "lesson": "bass-4",
+        "menu": {
+          "group": "bass"
+        }
+      }
+    },
+    {
+      "id": "bass-5",
+      "title": "lesson.bass-5",
+      "description": "lesson.bass-5.about",
+      "config": {
+        "lesson": "bass-5",
+        "menu": {
+          "group": "bass"
+        }
+      }
+    },
+    {
+      "id": "bass-6",
+      "title": "lesson.bass-6",
+      "description": "lesson.bass-6.about",
+      "config": {
+        "lesson": "bass-6",
+        "menu": {
+          "group": "bass"
+        }
+      }
+    },
+    {
+      "id": "bass-7",
+      "title": "lesson.bass-7",
+      "description": "lesson.bass-7.about",
+      "config": {
+        "lesson": "bass-7",
+        "menu": {
+          "group": "bass"
+        }
+      }
+    },
+    {
+      "id": "bass-r",
+      "title": "lesson.bass-r",
+      "description": "lesson.bass-r.about",
+      "config": {
+        "lesson": "bass-r",
+        "menu": {
+          "group": "bass",
+          "mark": "★",
+          "review": true,
+          "count": false
+        }
       }
     }
   ],
@@ -227,6 +482,20 @@
       "page": "menu.html",
       "files": [
         "menu/*"
+      ],
+      "groups": [
+        {
+          "id": "rhythm"
+        },
+        {
+          "id": "staff"
+        },
+        {
+          "id": "treble"
+        },
+        {
+          "id": "bass"
+        }
       ]
     }
   }
