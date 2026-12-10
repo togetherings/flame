@@ -272,8 +272,12 @@ def check_menu(page, shots):
         numbers = page.eval_on_selector_all(".eg-menu-card:nth-child(2) .eg-menu-mark", "ms => ms.map(m => m.textContent)")
         assert numbers[0] == "1" and numbers[-1] == "★", numbers
         wide = page.eval_on_selector_all("li[data-review]", "ls => ls.map(l => l.className === 'wide')")
-        # Rhythm: 8 lessons, so its review is alone in its row; the others: 7, so they share a row.
-        assert wide == [True, False, False, False], wide
+        assert wide == [True, True, True, True], "every review takes the whole row: %s" % wide
+        # The staff unit has 7 lessons: lesson 7 keeps its row, with the space beside it empty, and the review
+        # goes on the next row.
+        staff = page.locator(".eg-menu-card").nth(1)
+        last, review = staff.locator("li:not([data-review])").last.bounding_box(), staff.locator("li[data-review]").bounding_box()
+        assert review["y"] > last["y"] + last["height"] - 1 and review["width"] > last["width"] * 1.8, (last, review)
         if shots:
             page.screenshot(path=os.path.join(shots, "menu.png"), full_page=True)
     finally:

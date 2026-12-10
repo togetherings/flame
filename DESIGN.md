@@ -156,8 +156,9 @@ later an option could play the note the instrument actually sounds.
 - The shared lesson **"Which path is yours?"** (a Learn page in The staff and the keyboard) lists instruments and voices
   and the folder each should take next.
 - **The website's menu** has a card for each unit (`group` in each package's `config.menu`, in edugame.json), each
-  numbered from 1. A review has a ★, isn't counted in "x of y done", and takes the whole row when it's alone in its
-  row (its card has an odd number of lessons, two to a row): FLAME's own change to its copy of the kit's `menu.js`.
+  numbered from 1 (`"numbers": "card"` in `pages.menu`). A review (`"review": true`) has a ★, isn't counted in "x of
+  y done", and always takes a whole row of its own, below its unit's lessons: after an odd number of lessons, the
+  space beside the last one stays empty. These are the kit's menu settings (0.5.2), and `menu/` is the kit's own.
 - **On the website and in the offline all-lessons copy** (the kit's menu, as LIT has), the menu starts with **"What do
   you play or sing?"**: instruments, voices, "Piano", "Drums and percussion", and "Not sure yet" (treble). The answer
   highlights a path and suggests which key ladder to take first (sharps for strings and guitar, flats for band

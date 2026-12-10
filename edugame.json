@@ -183,9 +183,7 @@
         "lesson": "rhythm-r",
         "menu": {
           "group": "rhythm",
-          "mark": "★",
-          "review": true,
-          "count": false
+          "review": true
         }
       }
     },
@@ -274,9 +272,7 @@
         "lesson": "staff-r",
         "menu": {
           "group": "staff",
-          "mark": "★",
-          "review": true,
-          "count": false
+          "review": true
         }
       }
     },
@@ -365,9 +361,7 @@
         "lesson": "treble-r",
         "menu": {
           "group": "treble",
-          "mark": "★",
-          "review": true,
-          "count": false
+          "review": true
         }
       }
     },
@@ -456,9 +450,7 @@
         "lesson": "bass-r",
         "menu": {
           "group": "bass",
-          "mark": "★",
-          "review": true,
-          "count": false
+          "review": true
         }
       }
     }
@@ -496,7 +488,8 @@
         {
           "id": "bass"
         }
-      ]
+      ],
+      "numbers": "card"
     }
   }
 }

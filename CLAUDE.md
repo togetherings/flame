@@ -15,8 +15,9 @@
   basics; all four run in Node (`tests/unit.js`). `js/sound.js` is sound and timing, `js/piano.js` the piano (keys
   carry data-midi; lit keys get a mark as well as a colour), `game.js` Learn, Try and Check for both kinds of
   lesson ("notes" lessons, with or without a clef, and rhythm ones). `menu.html` and `menu/` are the website's menu
-  (the kit's starter, never in a zip); FLAME's `menu/menu.js` numbers each unit's card from 1 and widens a review
-  alone in its row (`"review": true` in its package's `config.menu`): keep those when updating it from the kit.
+  (the kit's starter, never in a zip, unchanged: update it by copying the kit's). Each unit is a card
+  (`config.menu.group`), numbered from 1 (`"numbers": "card"` in `pages.menu`); a review has `"review": true` (the
+  whole row, a ★, not counted).
 - A new lesson needs: its data in `js/lessons.js`, its package in `edugame.json` (with `config.menu.group`, its
   unit's card), its board name in `scoring.boards.names`, and its words in every `lang/*.json`.
 - The browser test answers questions from `#music`'s `data-answer` (a button) or `data-play` (keys to play): keep
