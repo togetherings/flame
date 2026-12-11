@@ -1,12 +1,19 @@
 /* The piano: keys on the screen, and the computer keyboard played like one (js/music.js has the layout).
 
-   FlamePiano.create(element, {onNote: function (midi) {}}) -> piano
-   piano.show(base, {low, high, fixed}) shows the keys from `low` to `high` (MIDI notes on white keys; base to
-   base + 17 if not given). The computer keyboard plays 18 of them, from `base` (a C), the letters on those keys
-   showing which: lang/*.json has each language's letters ("piano.white", "piano.black"), since the letters printed
-   on keyboards differ. When the keys shown are more than the letters can play, Z and X (or the two buttons) move the
-   letters an octave, within the keys shown; with `fixed`, they never move, and no note names show (lessons that
-   haven't taught them yet).
+   FlamePiano.create(element, {onNote: function (midi) {}, letters: function () -> show the letters?,
+                                onKeyboard: function () {}}) -> piano
+   piano.show(base, {low, high, fixed, names}) shows the keys from `low` to `high` (MIDI notes on white keys; base to
+   base + 17 if not given). The computer keyboard plays 18 of them, from `base` (a C): lang/*.json has each
+   language's letters ("piano.white", "piano.black"), since the letters printed on keyboards differ. The keys show
+   those letters only when opts.letters() says so (game.js: once the learner plays with the computer keyboard, or
+   always, as Options say), so a beginner doesn't take the letter on a key for its note's name. When the keys shown
+   are more than the letters can play, Z and X (or the two buttons, shown with the letters) move the letters an
+   octave, within the keys shown; with `fixed`, they never move. names: the note names ("C", "D") to write on their
+   white keys (Learn pages, for the names taught so far); otherwise no key gives its note's name, not even to screen
+   readers, since questions ask for it. opts.onKeyboard: a computer key played a note.
+   piano.keys(false): the computer keyboard doesn't play (a question answered by name: its letters choose the
+   name); piano.keys(true) again after. While it plays, the keys are an application to screen readers
+   (role="application"), so letters reach it in their browse mode too.
    While shown, a tap on a key or a press of a computer key calls onNote with the MIDI note and plays it.
    Each key has data-midi. light(midis, cls) marks keys: "lit" (●), "good" (✓), each a mark as well as a colour. */
 (function (root) {
@@ -18,7 +25,7 @@
   function isWhite(m) { return [0, 2, 4, 5, 7, 9, 11].indexOf(M.pitchClass(m)) >= 0; }
 
   function create(el, opts) {
-    var piano = { active: false, base: 60, low: 60, high: 77, fixed: false }, keys = {};
+    var piano = { active: false, base: 60, low: 60, high: 77, fixed: false, names: [], keysOn: true }, keys = {};
 
     el.classList.add("piano");
     el.textContent = "";
@@ -31,6 +38,7 @@
     var board = document.createElement("div");
     board.className = "piano-keys";
     board.setAttribute("role", "group");
+    board.setAttribute("aria-label", t("piano.label"));
     el.appendChild(top);
     el.appendChild(board);
 
@@ -87,19 +95,35 @@
       return w >= 0 ? (white[w] || "") : (black[b] || "");
     }
 
+    /** Shows the letters on the keys? Only while they play, and when the game says so. */
+    function lettersShown() { return piano.keysOn && !!(opts.letters ? opts.letters() : true); }
+
     function label() {
+      var letters = lettersShown(), steps = { 0: "C", 2: "D", 4: "E", 5: "F", 7: "G", 9: "A", 11: "B" };
       Object.keys(keys).forEach(function (m) {
         m = Number(m);
-        var letter = letterFor(m);
-        keys[m].textContent = letter;
-        keys[m].setAttribute("aria-label", piano.fixed ? (letter || t("piano.key_plain")) :
-          t("piano.key", { note: noteName(m), key: letter || "–" }));
+        var letter = letters ? letterFor(m) : "", step = steps[M.pitchClass(m)];
+        var name = step && piano.names.indexOf(step) >= 0 ? t("note." + step) : "";
+        keys[m].textContent = "";
+        if (name) keys[m].appendChild(span("key-name", name));
+        if (letter) keys[m].appendChild(span("key-letter", letter));
+        keys[m].setAttribute("aria-label", name && letter ? t("piano.key", { note: name, key: letter })
+          : name || (letter ? t("piano.key_letter", { key: letter }) : t("piano.key_plain")));
       });
+      board.setAttribute("role", piano.keysOn ? "application" : "group");
+      board.setAttribute("aria-label", t("piano.label"));
       var reaches = piano.high - piano.low > 17;
-      top.hidden = piano.fixed || !reaches;
+      top.hidden = piano.fixed || !reaches || !letters;
       range.textContent = t("piano.letters", { from: noteName(Math.max(piano.base, piano.low)), to: noteName(Math.min(piano.base + 17, piano.high)) });
       down.disabled = piano.base - 12 + 17 < piano.low;
       up.disabled = piano.base + 12 > piano.high;
+    }
+
+    function span(cls, text) {
+      var s = document.createElement("span");
+      s.className = cls;
+      s.textContent = text;
+      return s;
     }
 
     function noteName(midi) {
@@ -129,13 +153,20 @@
     down.addEventListener("click", function () { shift(-1); });
     up.addEventListener("click", function () { shift(1); });
 
+    // A dialog showing (Options, the list of keys) has the keyboard. The kit's closed panels stay in the page, hidden
+    // by a parent, so "showing" means taking up room on the screen.
+    function dialogOpen() {
+      return Array.prototype.some.call(document.querySelectorAll("[role=dialog], [aria-modal=true]"),
+        function (d) { return d.getClientRects().length > 0; });
+    }
     var held = {};
     document.addEventListener("keydown", function (e) {
-      if (!piano.active || e.ctrlKey || e.altKey || e.metaKey) return;
-      if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || document.querySelector("[role=dialog]:not([hidden])")) return;
+      if (!piano.active || !piano.keysOn || e.ctrlKey || e.altKey || e.metaKey) return;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || dialogOpen()) return;
       if (M.OCTAVE_KEYS[e.code]) {
         e.preventDefault();
         if (!e.repeat) shift(M.OCTAVE_KEYS[e.code]);
+        if (opts.onKeyboard) opts.onKeyboard();
         return;
       }
       var m = M.keyNote(e.code, piano.base);
@@ -144,6 +175,7 @@
       if (e.repeat || held[e.code] !== undefined) return;   // a held key plays once
       held[e.code] = m;
       press(m);
+      if (opts.onKeyboard) opts.onKeyboard();
     });
     document.addEventListener("keyup", function (e) {
       if (held[e.code] !== undefined) { release(held[e.code]); delete held[e.code]; }
@@ -156,6 +188,7 @@
       piano.low = how.low === undefined ? piano.base : how.low;
       piano.high = how.high === undefined ? piano.base + 17 : how.high;
       piano.fixed = !!how.fixed;
+      piano.names = how.names || [];
       piano.active = true;
       el.hidden = false;
       build();
@@ -163,6 +196,12 @@
     };
     piano.hide = function () { piano.active = false; el.hidden = true; releaseAll(); };
     piano.relabel = label;
+    piano.keys = function (on) {
+      if (piano.keysOn === !!on) return;
+      piano.keysOn = !!on;
+      if (!on) { held = {}; releaseAll(); }
+      label();
+    };
     piano.noteName = noteName;
     /** Lights keys (MIDI notes) with a class: "lit" (the default), "good" or "bad"; light([]) clears that class. */
     piano.light = function (midis, cls) {

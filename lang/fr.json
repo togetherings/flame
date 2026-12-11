@@ -16,6 +16,8 @@
   "piano.lower": "◀ Plus grave",
   "piano.higher": "Plus aigu ▶",
   "piano.key": "{note} (touche {key})",
+  "piano.key_letter": "Touche {key}",
+  "piano.label": "Piano",
   "title": "FLAME",
   "description": "Apprends à lire la musique, des rythmes jusqu'aux notes sur la portée, et joue ce que tu lis.",
   "score_label": "Score",
@@ -99,8 +101,8 @@
   "keys.k_hold": "Garder appuyé",
   "keys.t_hold": "Tenir une note longue",
   "keys.answers_title": "Réponses",
-  "keys.k_answers": "1–4",
   "keys.t_answers": "Choisir une réponse",
+  "keys.t_names": "Choisir la note qui porte ce nom",
   "kit.menu": "Leçons",
   "learn.tapping": "Pour jouer un rythme ici, **tape** : avec le bouton rond Taper, la barre d'espace ou n'importe quelle lettre.\n\nChaque rythme commence par une mesure de clics, le **décompte**. Tape aussi avec ces clics : ils permettent au jeu de tenir compte du retard de ton écran ou de tes haut-parleurs. Ensuite, tape une fois pour chaque note.",
   "learn.rhythm-1.1": "La musique a une **pulsation** : un battement régulier qui continue, comme des pas ou un cœur qui bat. Les musiciens s'entraînent souvent avec un **métronome**, qui fait un clic sur chaque temps.\n\nAppuie sur **Écouter** : le métronome fait un décompte de 4 clics, puis 8 temps pendant que chaque note s'allume.",
@@ -300,5 +302,9 @@
   "a.third": "La troisième",
   "hint.read_treble": "Trouve une note que tu connais, et compte les pas à partir d'elle : la clé de sol s'enroule autour du sol (ligne 2), et le do central est sur sa petite ligne au-dessous de la portée.",
   "hint.read_bass": "Trouve une note que tu connais, et compte les pas à partir d'elle : les points de la clé de fa entourent le fa (ligne 4), et le do central est sur sa petite ligne au-dessus de la portée.",
-  "hint.staffhalf": "De mi à fa et de si à do, ce sont des demi-tons. Tous les autres pas entre touches blanches sont des tons."
+  "hint.staffhalf": "De mi à fa et de si à do, ce sont des demi-tons. Tous les autres pas entre touches blanches sont des tons.",
+  "option.letters": "Lettres sur le piano",
+  "option.letters_auto": "Quand je joue au clavier",
+  "option.letters_on": "Toujours",
+  "option.letters_off": "Jamais"
 }

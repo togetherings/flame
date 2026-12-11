@@ -71,6 +71,10 @@ button.tap.down { transform: scale(.94); filter: brightness(1.15); }
 /* Lit keys: a question's keys (blue, ●) and the right key after a wrong answer (green, ✓): a mark as well as a colour. */
 .piano .key { flex-direction: column; align-items: center; justify-content: flex-end; gap: .2rem; }
 .piano .key.lit, .piano .key.good { font-weight: 700; }
+/* On Learn pages a key can show its note's name (bold), and once the learner plays with the computer keyboard, the
+   letter that plays it (smaller, below). */
+.piano .key-name { font-weight: 700; font-size: .95rem; }
+.piano .key-letter { font-size: .75rem; }
 .piano .key.lit::before, .piano .key.good::before { font-size: 1rem; line-height: 1; }
 .piano .key.lit::before { content: "●"; }
 .piano .key.good::before { content: "✓"; }

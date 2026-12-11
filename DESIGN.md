@@ -4,7 +4,7 @@
 notation: anyone learning an instrument, singing from written music, or playing percussion. It also teaches them to
 play what they read on a piano. It isn't ear training: it never asks learners to name a pitch they hear.
 
-It's a **Scored Game** made with [EduGame Kit](https://github.com/togetherings/edugame-kit). **Each lesson is a
+It's a **Scored Game** made with [Edugame Kit](https://github.com/togetherings/edugame-kit). **Each lesson is a
 package of its own**, like LIT's: its own zip and its own Kolibri resource, with its own scoreboard. A round's score is
 a percentage (questions right, or beats on time). The learner's best round counts (most %, then the fastest), and 80%
 passes a lesson.
@@ -20,7 +20,7 @@ FLAME uses existing standards wherever one exists, and invents no data format.
 | A note as written | Spelled the way **MusicXML** spells it: step (C to B), alter (−1, 0, +1), and octave, in **scientific pitch notation** (middle C is C4) | `js/music.js` (`parse`, `name`) |
 | A note as played | **MIDI note numbers** (middle C is 60). They lose the spelling (F♯ and G♭ are both 66), so they're only used to compare what was played | `js/music.js` (`midi`), the piano |
 | Keys on a computer keyboard | **W3C KeyboardEvent `code` values** (UI Events), which name a key by where it is, not by the letter printed on it | `js/music.js` (`KEYS`) |
-| Saves and scores | EduGame Kit's save format and `scoring` | `edugame.json` |
+| Saves and scores | Edugame Kit's save format and `scoring` | `edugame.json` |
 | Times | Milliseconds on the page's clock (`performance.now()`, `event.timeStamp`) | `js/sound.js`, `game.js` |
 
 If real pieces are wanted later that only exist as MusicXML, converters to ABC exist, so ABC stays the only format
@@ -39,8 +39,17 @@ Z X                         an octave lower, higher
 
 - The keys are matched by `event.code`, so a French (AZERTY) keyboard plays the same notes from the same places:
   its keys read Q S D F G H J K L M Ù, Z E T Y U O P, and W X. Each language's `lang/*.json` writes the letters
-  its usual keyboard shows (`piano.white`, `piano.black`, `piano.octave`), and the piano on the screen shows them
-  on its keys.
+  its usual keyboard shows (`piano.white`, `piano.black`, `piano.octave`).
+- **The letters show on the piano's keys only once the learner has played a note with the computer keyboard**
+  (kept on the device, `flame.keyboard_used`), or always or never as Options say ("Letters on the piano"). A
+  beginner tapping the screen never sees them, so the A on the key that plays C is never taken for its name. Learn
+  pages show the names of the notes the lesson has taught (its `names`) on their keys instead, and the letters
+  only with "Always"; Try and Check never show names, not even to screen readers, since questions ask for them.
+- **Questions answered with a note's name** (`namekey`, `readname`) take the key with that name's letter (C for
+  C), in a language whose note names are single letters (English; `nameKeys()` in game.js checks the words), as
+  well as 1-7. French names notes do ré mi, so it keeps 1-7 only. Meanwhile the piano doesn't play from the
+  computer keyboard. Questions answered on the piano are played on it, since finding a note's key is the skill
+  they teach: a letter would skip it, has no octave, and can't say which black key.
 - It starts at middle C (C4), so it plays C4 to F5; Z and X move it an octave, from C1 to C7 at most.
 - Q, R, and I sit in the gaps between black keys and play nothing.
 - A held key plays once (`event.repeat` is ignored); keys with Ctrl, Alt, or Cmd held are left to the browser;
@@ -328,8 +337,11 @@ for later.
 
 ## Accessibility
 
-Lessons can be played with the keyboard alone (1-7 choose an answer, the arrows move between buttons, Space taps),
-and the ⌨ button lists the keys. The kit's Okabe-Ito colours mark right and wrong, always with a word or a mark too.
+Lessons can be played with the keyboard alone (1-7 or a note name's letter choose an answer, the arrows move
+between buttons, Space taps), and the ⌨ button lists the keys. Screen readers: each question is read out
+(`EduGame.prompt`, or the keyboard moving to it) and is the description of the answer buttons and the piano, so
+their "where am I" key (NVDA+Tab) reads it again; feedback is said once with `EduGame.say`. The piano is
+`role="application"` while it plays, so screen readers in browse mode let its letters through. The kit's Okabe-Ito colours mark right and wrong, always with a word or a mark too.
 Reading notation is a visual skill: the staff is drawn as a picture whose description never gives the answer away,
 so this game can't teach it to someone who can't see the staff.
 
