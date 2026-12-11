@@ -6,6 +6,7 @@ var M = require("../js/music.js");
 var R = require("../js/rhythm.js");
 var L = require("../js/lessons.js");
 var Q = require("../js/staffq.js");
+var T = require("../js/tune.js");
 
 var passed = 0;
 function test(what, fn) { fn(); passed += 1; console.log("ok - " + what); }
@@ -307,7 +308,7 @@ test("the treble and bass paths go side by side: same number of lessons, same ki
 
 test("every clef lesson's questions, made 30 times for each note it asks about, are right, on its piano", function () {
   var random = R.seeded(5);
-  L.LESSONS.filter(function (l) { return l.clef; }).forEach(function (lesson) {
+  L.LESSONS.filter(function (l) { return l.clef && l.kind === "notes"; }).forEach(function (lesson) {
     var ctx = { clef: lesson.clef, pool: lesson.notes, staff: L.STAFF[lesson.clef], asks: lesson.asks };
     function onPiano(m) { return m >= lesson.range.low && m <= lesson.range.high; }
     lesson.asks.forEach(function (n) { assert.ok(lesson.notes.indexOf(n) >= 0, lesson.id + " asks about " + n + ", which it taught"); });
@@ -343,6 +344,80 @@ test("every clef lesson's questions, made 30 times for each note it asks about, 
       });
     });
   });
+});
+
+test("Playing: every lesson's tunes stay in the hand, start on C, E or G, end on C, and move by steps and skips", function () {
+  var random = R.seeded(7);
+  L.LESSONS.filter(function (l) { return l.kind === "play"; }).forEach(function (lesson) {
+    assert.strictEqual(lesson.hand.length, 5, lesson.id);
+    lesson.tunes.forEach(function (spec) {
+      for (var k = 0; k < 40; k++) {
+        var tune = T.make(spec, random), what = lesson.id + " " + JSON.stringify(tune);
+        assert.strictEqual(tune.pitches.length, R.notes(tune.bars).length, "a pitch for each note: " + what);
+        tune.pitches.forEach(function (p) { assert.ok(lesson.hand.indexOf(p) >= 0, "in the hand: " + what); });
+        assert.ok(["C", "E", "G"].indexOf(tune.pitches[0].charAt(0)) >= 0, "starts on C, E or G: " + what);
+        assert.strictEqual(tune.pitches[tune.pitches.length - 1], lesson.hand[0], "ends on C: " + what);
+        for (var i = 1; i < tune.pitches.length; i++) {
+          assert.ok(Math.abs(M.diatonic(tune.pitches[i]) - M.diatonic(tune.pitches[i - 1])) <= 2, "a step or a skip: " + what);
+        }
+        assert.strictEqual(tune.bars.length, spec.bars, what);
+        tune.bars.forEach(function (bar) {
+          assert.strictEqual(R.barBeats(bar), 4, what);
+          assert.ok(bar.some(function (code) { return !R.symbol(code).rest; }), "a note in every bar: " + what);
+        });
+        T.notes(tune).forEach(function (n) {
+          assert.ok(n.midi >= lesson.range.low && n.midi <= lesson.range.high, "on the piano: " + what);
+          assert.ok(n.midi - lesson.range.base >= 0 && n.midi - lesson.range.base <= 7, "the first letter keys play it: " + what);
+        });
+      }
+    });
+    assert.ok(L.find(lesson.next) || lesson.next === "keys-1", lesson.id + "'s next lesson exists");
+  });
+});
+
+test("Playing: treble and bass go side by side, and every Learn tune is whole bars with a pitch for each note", function () {
+  [1, 2, 3, 4, "r"].forEach(function (n) {
+    var tr = L.find("play-t" + n), ba = L.find("play-b" + n);
+    assert.ok(tr && ba, "play-t" + n + " and play-b" + n);
+    assert.strictEqual(tr.learn.length, ba.learn.length, "Learn pages: " + n);
+    assert.deepStrictEqual(tr.check, ba.check);
+    assert.strictEqual(tr.tunes.length, ba.tunes.length);
+    [tr, ba].forEach(function (lesson) {
+      lesson.learn.forEach(function (pg) {
+        var tune = pg.example && pg.example.tune;
+        if (!tune) return;
+        tune.bars.forEach(function (bar) { assert.strictEqual(R.barBeats(bar), 4, lesson.id); });
+        assert.strictEqual(tune.pitches.length, R.notes(tune.bars).length, lesson.id);
+        tune.pitches.forEach(function (p) { assert.ok(lesson.hand.indexOf(p) >= 0, lesson.id + " " + p); });
+      });
+    });
+  });
+  assert.strictEqual(L.find("treble-r").next, "play-t1");
+  assert.strictEqual(L.find("bass-r").next, "play-b1");
+});
+
+test("Playing: a tune's ABC has its clef, its pitches, and its rests", function () {
+  var tune = { bars: [["q", "q", "h"], ["rq", "q", "rh"]], meter: "4/4", pitches: ["C4", "D4", "E4", "G4"] };
+  assert.strictEqual(T.toAbc(tune, "treble"), "X:1\nM:4/4\nL:1/8\n%%stretchlast 1\n%%staffsep 14\nK:C clef=treble\nC2 D2 E4 | z2 G2 z4 |]\n");
+  var bass = { bars: [["w"]], meter: "4/4", pitches: ["C3"] };
+  assert.ok(T.toAbc(bass, "bass").indexOf("clef=bass\nC,8 |]") > 0);
+  assert.deepStrictEqual(T.notes(tune).map(function (n) { return [n.at, n.beats, n.midi]; }), [[0, 1, 60], [1, 1, 62], [2, 2, 64], [5, 1, 67]]);
+});
+
+test("Playing: judging keys played in time", function () {
+  var notes = [{ at: 1000, end: 1500, midi: 60 }, { at: 1500, end: 2000, midi: 62 }, { at: 2000, end: 3000, midi: 64, hold: true, holdUntil: 2350 }];
+  function press(midi, down, up) { return { midi: midi, down: down, up: up }; }
+  var all = T.judge(notes, [press(60, 1010, 1300), press(62, 1490, 1800), press(64, 2020, 2900)], 0);
+  assert.deepStrictEqual(all.results, ["ok", "ok", "ok"]);
+  assert.strictEqual(all.score, 1);
+  // The wrong key on time is "wrong", not a miss; a key let go too soon is "short"; a key nowhere near is extra.
+  var some = T.judge(notes, [press(64, 1010, 1300), press(62, 1490, 1800), press(64, 2020, 2100), press(67, 2600, 2700)], 0);
+  assert.deepStrictEqual(some.results, ["wrong", "ok", "short"]);
+  assert.strictEqual(some.wrong, 1);
+  assert.strictEqual(some.extra, 1);
+  assert.strictEqual(some.score, 0);
+  // The right key a little late, after the device's delay is taken off, is on time.
+  assert.deepStrictEqual(T.judge(notes, [press(60, 1100, 1300), press(62, 1600, 1800), press(64, 2100, 2900)], 100).results, ["ok", "ok", "ok"]);
 });
 
 console.log(passed + " tests passed.");

@@ -274,16 +274,35 @@ questions to practise, six in the check, ten in a review), with a clef on the st
 **Both clefs** (optional, for pianists and some tenors; after both paths): `both-1` The grand staff, where the two
 staves meet at middle C; `both-2` Reading across the two staves; `both-r` Review.
 
-### Playing (in the learner's clef)
+### Playing (in the learner's clef) — built in 0.5.0
 
-Each has a treble and a bass version (`play-t1`, `play-b1`, and so on).
+Each has a treble and a bass version (`play-t1`, `play-b1`, and so on), side by side as the clef paths are, with a
+card of its own on the menu ("Playing: treble clef", "Playing: bass clef"; each lesson's short name there, such as
+"Play what you see", is `menu.play-1` and so on). Tunes are read from the clef's staff and played on the piano.
 
-| Lesson | Check |
-|---|---|
-| Play what you see | Five-note tunes from C to G (middle C up in treble, the C below up in bass), untimed: the game waits for each right key |
-| Play in time | The same tunes in quarter notes, with the metronome |
-| Longer notes | Tunes with half and whole notes |
-| A whole tune | Eight bars, with rests |
+- **One hand on five white keys, C to G:** thumb on middle C, right hand (treble), or little finger on the C below
+  it, left hand (bass). On a computer, the first five letter keys of the middle row play the same five notes (the
+  letters start at C4 in treble and C3 in bass).
+- **Tunes are made at random** (`js/tune.js`): rhythms from the lesson's note values (js/rhythm.js), and pitches
+  that start on C, E, or G, move by steps and skips (mostly steps, now and then the same note again), use at least
+  three notes, and end on C.
+- **Read** (lesson 1, untimed): the next note to play is lit on the staff, and the game waits for its key. A wrong
+  key is marked; the right key lights in Try (and in Check with help on). A note right the first time counts.
+- **In time** (lessons 2 to 4): **Start** plays a bar of clicks to count in, then the metronome, as for rhythms
+  (72 a minute). The keys played are judged at the end (`js/tune.js`'s `judge`): each note needs its own key on
+  time (the rhythm lessons' window), and long notes held into their last beat. A key on time but wrong is "on the
+  wrong key"; keys no note took are extra, and each takes a note away. While a tune plays, a key sounds as long as
+  it's held. **Listen** (Learn, and Try) plays the tune, each key lit as its note sounds.
+- **Try:** one tune (Try this again, as for rhythms). **Check:** three tunes (A whole tune: two; the review: four,
+  one of each lesson's kind, the last four bars long). A tune scores the share of its notes played right.
+
+| Treble id | Bass id | Lesson | Tunes |
+|---|---|---|---|
+| `play-t1` | `play-b1` | Play what you see | Two bars of quarter notes, untimed. Learn: the hand's five keys (Show me), and a tune shown note by note |
+| `play-t2` | `play-b2` | Play in time | Two bars of quarter notes, with the metronome. Learn: Listen; look ahead |
+| `play-t3` | `play-b3` | Longer notes | Two bars with half notes or whole notes, held |
+| `play-t4` | `play-b4` | A whole tune | Eight bars, two to a line (so the notes stay big on a phone), mostly notes with quarter and half rests now and then |
+| `play-tr` | `play-br` | Review: playing | Four tunes, one of each kind |
 
 ### Sharps and flats (everyone)
 
@@ -329,12 +348,16 @@ for later.
 - `node tests/unit.js`: `js/music.js` (MIDI numbers, ABC for each octave, staff places on both clefs, the keyboard
   layout, the count-in delay) and `js/rhythm.js` with `js/lessons.js` (lengths, ABC with beams, ties, and a marked
   note; tied notes as one tap; judging on time, held long enough, and extra taps; every lesson's rhythms, made 40
-  times each, add up to whole bars, start long notes on strong beats, and have what the lesson teaches).
+  times each, add up to whole bars, start long notes on strong beats, and have what the lesson teaches), and
+  `js/tune.js` (every Playing lesson's tunes, made 40 times each, stay in the hand, start on C, E, or G, end on C,
+  and move by steps and skips; ABC with a clef and rests; judging keys in time).
 - `python -m tests.e2e_browser` (`--only` runs some parts): each lesson served as its own package, as learners get
   it. Both languages open and fit a phone; every word reads 4.5:1 in both themes. Rhythm 1 the whole way (Learn
   with Listen, a missed exercise and Try this again, Try, Check at 100%), and the checks of rhythm 3, 5, 6, 7, 8, and
   the review at 100% (by key presses sent when each note is due). A long note held with a key while the mouse rests
-  on the Tap button's edge. A check done badly scores 0%. French Learn pages.
+  on the Tap button's edge. A check done badly scores 0%. French Learn pages. Every Playing lesson's check at 100%
+  (tunes read by tapping each key, tunes in time by each note's own computer key when it's due), and a tune read
+  with a wrong key, and one in time with a wrong key and a long note let go too soon.
 - `tests/kolibri_play.py`: the steps the kit's real-Kolibri and games page tests play (the first lesson's check).
 
 ## Accessibility

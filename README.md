@@ -47,7 +47,14 @@ voices, and others): two paths side by side, lesson for lesson. Not sure? Start 
 7. **Ledger lines.**
 8. **Review.**
 
-[DESIGN.md](DESIGN.md) has the plan for the lessons to come (playing, sharps and flats, keys), the standards the game uses (ABC notation, MIDI note numbers), and how the computer keyboard plays like a
+**Playing** (in your clef): tunes read from the staff and played on the piano, one hand on C to G.
+1. **Play what you see:** one note at a time; the game waits for each right key.
+2. **Play in time:** each note on its beat, with the metronome.
+3. **Longer notes:** half notes and whole notes, held.
+4. **A whole tune:** eight bars, two to a line, with rests.
+5. **Review.**
+
+[DESIGN.md](DESIGN.md) has the plan for the lessons to come (sharps and flats, keys), the standards the game uses (ABC notation, MIDI note numbers), and how the computer keyboard plays like a
 piano.
 
 ## Playing the piano on a computer keyboard

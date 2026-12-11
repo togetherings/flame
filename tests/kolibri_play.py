@@ -16,18 +16,28 @@ the game: finish the round last, and read what you need before then.
 import json
 
 # Taps a rhythm perfectly: Space on each count-in click and on each note, held to just before the note ends.
+# A tune (notes with a third number, its MIDI note) is played on its own keys instead: the computer key that plays
+# each note (from #work's data-base, the piano's lowest letter), with no taps on the count-in.
 # It reads when each note is due from #work's data-notes and data-count-in, which the game writes when a
 # rhythm starts. Key events made here have the time they're made as their timeStamp, as real ones do.
 AUTOPLAY = """(() => {
   var w = document.getElementById('work');
   var notes = JSON.parse(w.getAttribute('data-notes'));
   var countIn = w.getAttribute('data-count-in').split(',').map(Number);
+  var base = Number(w.getAttribute('data-base'));
   function at(time, fn) { setTimeout(fn, Math.max(0, time - performance.now())); }
-  function key(type) { document.dispatchEvent(new KeyboardEvent(type, { code: 'Space', key: ' ', bubbles: true })); }
-  countIn.forEach(function (time) { at(time, function () { key('keydown'); }); at(time + 80, function () { key('keyup'); }); });
+  function key(type, code) {
+    document.dispatchEvent(new KeyboardEvent(type, { code: code || 'Space', key: code ? code.slice(-1).toLowerCase() : ' ', bubbles: true }));
+  }
+  function codeFor(midi) {
+    return Object.keys(FlameMusic.KEYS).filter(function (c) { return FlameMusic.KEYS[c] === midi - base; })[0];
+  }
+  var tune = notes.length && notes[0].length > 2;
+  if (!tune) countIn.forEach(function (time) { at(time, function () { key('keydown'); }); at(time + 80, function () { key('keyup'); }); });
   notes.forEach(function (n) {
-    at(n[0], function () { key('keydown'); });
-    at(n[1] - 60, function () { key('keyup'); });
+    var code = tune ? codeFor(n[2]) : null;
+    at(n[0], function () { key('keydown', code); });
+    at(n[1] - 60, function () { key('keyup', code); });
   });
   return notes.length;
 })()"""
@@ -43,7 +53,7 @@ DONE = "!document.getElementById('done').hidden"
 def do_item(game):
     """One item of Try or Check, done right: the right answer, or the rhythm tapped on time."""
     game.check(game.wait_for(ITEM_READY), "an item shows")
-    if game.js("!document.getElementById('tap-box').hidden"):
+    if game.js("!document.getElementById('tap-box').hidden"):     # a rhythm to tap, or a tune to play in time
         game.click("#tap-start")
         game.wait_for("document.getElementById('work').hasAttribute('data-notes')")
         game.js(AUTOPLAY)
@@ -53,7 +63,7 @@ def do_item(game):
         game.click("#go-on")
         return said
     keys = game.js("document.getElementById('music').getAttribute('data-play')")
-    if keys:                          # a question answered on the piano: tap the keys that answer it
+    if keys:                          # a question answered on the piano, or a tune read: tap the keys in turn
         for midi in json.loads(keys):
             game.click("#piano .key[data-midi='%d']" % midi)
     else:

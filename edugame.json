@@ -2,7 +2,7 @@
   "format": 1,
   "type": "scored",
   "id": "org.togetherings.flame",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "languages": [
     "en",
     "fr"
@@ -73,7 +73,17 @@
         "bass-5": "lesson.bass-5",
         "bass-6": "lesson.bass-6",
         "bass-7": "lesson.bass-7",
-        "bass-r": "lesson.bass-r"
+        "bass-r": "lesson.bass-r",
+        "play-t1": "lesson.play-t1",
+        "play-t2": "lesson.play-t2",
+        "play-t3": "lesson.play-t3",
+        "play-t4": "lesson.play-t4",
+        "play-tr": "lesson.play-tr",
+        "play-b1": "lesson.play-b1",
+        "play-b2": "lesson.play-b2",
+        "play-b3": "lesson.play-b3",
+        "play-b4": "lesson.play-b4",
+        "play-br": "lesson.play-br"
       },
       "total": {
         "label": "all_lessons_board",
@@ -453,6 +463,128 @@
           "review": true
         }
       }
+    },
+    {
+      "id": "play-t1",
+      "title": "lesson.play-t1",
+      "description": "lesson.play-t1.about",
+      "config": {
+        "lesson": "play-t1",
+        "menu": {
+          "group": "play_treble",
+          "name": "menu.play-1"
+        }
+      }
+    },
+    {
+      "id": "play-t2",
+      "title": "lesson.play-t2",
+      "description": "lesson.play-t2.about",
+      "config": {
+        "lesson": "play-t2",
+        "menu": {
+          "group": "play_treble",
+          "name": "menu.play-2"
+        }
+      }
+    },
+    {
+      "id": "play-t3",
+      "title": "lesson.play-t3",
+      "description": "lesson.play-t3.about",
+      "config": {
+        "lesson": "play-t3",
+        "menu": {
+          "group": "play_treble",
+          "name": "menu.play-3"
+        }
+      }
+    },
+    {
+      "id": "play-t4",
+      "title": "lesson.play-t4",
+      "description": "lesson.play-t4.about",
+      "config": {
+        "lesson": "play-t4",
+        "menu": {
+          "group": "play_treble",
+          "name": "menu.play-4"
+        }
+      }
+    },
+    {
+      "id": "play-tr",
+      "title": "lesson.play-tr",
+      "description": "lesson.play-tr.about",
+      "config": {
+        "lesson": "play-tr",
+        "menu": {
+          "group": "play_treble",
+          "name": "menu.play-r",
+          "review": true
+        }
+      }
+    },
+    {
+      "id": "play-b1",
+      "title": "lesson.play-b1",
+      "description": "lesson.play-b1.about",
+      "config": {
+        "lesson": "play-b1",
+        "menu": {
+          "group": "play_bass",
+          "name": "menu.play-1"
+        }
+      }
+    },
+    {
+      "id": "play-b2",
+      "title": "lesson.play-b2",
+      "description": "lesson.play-b2.about",
+      "config": {
+        "lesson": "play-b2",
+        "menu": {
+          "group": "play_bass",
+          "name": "menu.play-2"
+        }
+      }
+    },
+    {
+      "id": "play-b3",
+      "title": "lesson.play-b3",
+      "description": "lesson.play-b3.about",
+      "config": {
+        "lesson": "play-b3",
+        "menu": {
+          "group": "play_bass",
+          "name": "menu.play-3"
+        }
+      }
+    },
+    {
+      "id": "play-b4",
+      "title": "lesson.play-b4",
+      "description": "lesson.play-b4.about",
+      "config": {
+        "lesson": "play-b4",
+        "menu": {
+          "group": "play_bass",
+          "name": "menu.play-4"
+        }
+      }
+    },
+    {
+      "id": "play-br",
+      "title": "lesson.play-br",
+      "description": "lesson.play-br.about",
+      "config": {
+        "lesson": "play-br",
+        "menu": {
+          "group": "play_bass",
+          "name": "menu.play-r",
+          "review": true
+        }
+      }
     }
   ],
   "exclude": [
@@ -487,6 +619,12 @@
         },
         {
           "id": "bass"
+        },
+        {
+          "id": "play_treble"
+        },
+        {
+          "id": "play_bass"
         }
       ],
       "numbers": "card"
