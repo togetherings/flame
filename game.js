@@ -23,8 +23,49 @@
   var showing = [];                  // Show me's timers, so a new page can stop them
 
   EduGame.addHelpOption();           // Options: Help - Until I know it / Always / Never
+  // Options: the computer keyboard's letters on the piano's keys - once the learner uses the keyboard (any key: kept
+  // on this device), always, or never. Until then a line under the piano says its letter keys play it.
+  EduGame.addOption({ key: "letters", label: "option.letters", keep: "device", "default": "auto", choices: [
+    { value: "auto", label: "option.letters_auto" }, { value: "on", label: "option.letters_on" },
+    { value: "off", label: "option.letters_off" }] });
+  var KEYBOARD_USED = "flame.keyboard_used";
+  var keyboardUsed = false;
+  try { keyboardUsed = window.localStorage.getItem(KEYBOARD_USED) === "1"; } catch (e) { /* storage blocked */ }
+  function lettersOn() {
+    var choice = EduGame.option("letters");
+    if (choice === "on") return true;
+    if (choice === "off") return false;
+    return keyboardUsed;
+  }
+  // The learner has a keyboard: any key pressed (Tab, an arrow, a letter) shows the piano's letters from now on
+  document.addEventListener("keydown", function () {
+    if (keyboardUsed) return;
+    keyboardUsed = true;
+    try { window.localStorage.setItem(KEYBOARD_USED, "1"); } catch (e) { /* storage blocked */ }
+    if (piano.active) piano.relabel();
+  }, true);
 
-  var piano = window.FlamePiano.create($("piano"), { onNote: function (midi) { pianoNote(midi); } });
+  var piano = window.FlamePiano.create($("piano"), {
+    onNote: function (midi) { pianoNote(midi); },
+    letters: lettersOn,
+    hint: function () { return EduGame.option("letters") !== "off"; }
+  });
+  EduGame.on("optionchange", function (e) { if (e.key === "letters" && piano.active) piano.relabel(); });
+
+  // Questions answered with a note's name: the piano doesn't play from the computer keyboard then, and in a language
+  // that names notes with letters (English: C D E F G A B), the key with that letter chooses the name.
+  var STEPS = ["C", "D", "E", "F", "G", "A", "B"];
+  function byName(q) { return !!q && (q.kind === "namekey" || q.kind === "readname"); }
+  /** The letter key for each note name ({C: "c"}), or null in a language whose names aren't single letters (do ré mi). */
+  function nameKeys() {
+    var keys = {};
+    for (var i = 0; i < STEPS.length; i++) {
+      var name = t("note." + STEPS[i]);
+      if (name.length !== 1 || name.toLowerCase() === name.toUpperCase()) return null;
+      keys[STEPS[i]] = name.toLowerCase();
+    }
+    return keys;
+  }
   var RHYTHM_ITEMS = { tap: true, bar: true, value: true };
   function notesLesson() { return !!lesson && lesson.kind === "notes"; }
 
@@ -59,7 +100,9 @@
       focus otherwise (Chromium allows it for a few seconds after one, and reports an error after that). A rhythm
       ends seconds after its Start tap, so if no key was pressed since, the focus stays where it is. */
   function focus(el) {
-    if (!navigator.userActivation || navigator.userActivation.isActive) el.focus();
+    if (navigator.userActivation && !navigator.userActivation.isActive) return false;
+    el.focus();
+    return document.activeElement === el;
   }
   /** Text with **bold**, as nodes: words never go in as HTML. */
   function rich(el, text) {
@@ -121,11 +164,13 @@
     if (!Q.isWhite(midi)) return null;
     return Q.nameOf(midi) + (Math.floor(midi / 12) - 1);
   }
-  // The piano for a lesson: its range (clef lessons), or C4 to F5 with no names (the staff and keyboard lessons).
+  // The piano for a lesson: its range (clef lessons), or C4 to F5 (the staff and keyboard lessons). Learn pages
+  // write the note names taught so far on their keys; Try and Check never do (questions ask for them).
   function showPiano() {
-    var r = lesson.range;
-    if (r) piano.show(r.base, { low: r.low, high: r.high });
-    else piano.show(60, { fixed: true });
+    var r = lesson.range, names = phase === "learn" ? lesson.names : [];
+    piano.keys(true);
+    if (r) piano.show(r.base, { low: r.low, high: r.high, names: names });
+    else piano.show(60, { fixed: true, names: names });
   }
   function noteEls(el) { return el.querySelectorAll(".abcjs-note"); }
   function symbolEls(el) { return el.querySelectorAll(".abcjs-note, .abcjs-rest"); }
@@ -331,7 +376,13 @@
     if (item.kind === "tap") showTap();
     else if (RHYTHM_ITEMS[item.kind]) showQuestion();
     else showNoteQuestion();
-    focus($("question"));
+    // Screen readers: the question is read (by the focus moving to it, or else EduGame.prompt), and it describes
+    // the buttons and the piano, so their "where am I" key reads it again.
+    var moved = focus($("question"));
+    var controls = Array.prototype.slice.call($("answers").querySelectorAll("button"));
+    if (piano.active) controls.push($("piano").querySelector(".piano-keys"));
+    if (item.kind === "tap") controls.push($("tap"));
+    EduGame.prompt($("question"), { controls: controls, text: moved ? "" : null });
   }
 
   function showQuestion() {
@@ -403,6 +454,7 @@
     else if (q.positions) drawStaff($("music"), q.positions);
     else { $("music").textContent = ""; $("music").removeAttribute("data-abc"); }
     piano.clearAll();
+    piano.keys(!byName(q));
     piano.light(q.lit || []);
     $("hint").textContent = helpOn() ? hintFor(q) : "";
     (q.options || []).forEach(function (o, i) {
@@ -676,23 +728,42 @@
     { label: "keys.k_hold", does: "keys.t_hold" },
     { help: true }
   ] });
-  EduGame.addKeys({ id: "piano", title: "keys.piano", when: function () { return piano.active; }, keys: [
+  // Answers: 1-7 (EduGame.arrowNav), and a note name's letter when the answer is a name (made again in each language).
+  function answerKeys() {
+    var letters = nameKeys(), rows = [
+      { label: function () { return "1–" + Math.max(2, $("answers").querySelectorAll("button.answer").length); },
+        does: "keys.t_answers" }];
+    if (letters) {
+      rows.push({ keys: STEPS.map(function (s) { return letters[s]; }),
+        label: function () { return STEPS.map(function (s) { return t("note." + s); }).join(" "); },
+        does: "keys.t_names", when: function () { return byName(item) && !item.done; },
+        run: function (e) {
+          var key = (e.key || "").toLowerCase();
+          Array.prototype.forEach.call($("answers").querySelectorAll("button.answer"), function (b) {
+            if (letters[b.getAttribute("data-answer")] === key && !b.disabled) b.click();
+          });
+        } });
+    }
+    rows.push({ help: true });
+    EduGame.addKeys({ id: "answers", title: "keys.answers_title", when: function () { return !$("work").hidden && !!item && item.kind !== "tap"; }, keys: rows });
+  }
+  answerKeys();
+  // The piano's letters play it, except while a question is answered by name
+  EduGame.addKeys({ id: "piano", title: "keys.piano", when: function () { return piano.active && piano.keysOn; }, keys: [
     { label: "keys.k_white", does: "keys.t_white" },
     { label: "keys.k_black", does: "keys.t_black" },
     { help: true }
   ] });
-  EduGame.addKeys({ id: "answers", title: "keys.answers_title", when: function () { return !$("work").hidden && !!item && item.kind !== "tap"; }, keys: [
-    { label: "keys.k_answers", does: "keys.t_answers" },
-    { help: true }
-  ] });
 
   EduGame.ready().then(function (info) {
+    answerKeys();                      // in the learner's language, now it's loaded
     results = info.results || {};
     var pkg = EduGame.config.package, id = pkg && pkg.config && pkg.config.lesson;
     open(find(id) || LESSONS[0]);
   });
   // The learner chose another language in Options: redo the words made here.
   EduGame.on("languagechange", function () {
+    answerKeys();
     $("lesson-title").textContent = t(lesson.name);
     piano.relabel();
     if (!$("work").hidden && item && !RHYTHM_ITEMS[item.kind] && !item.done) showNoteQuestion();

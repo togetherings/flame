@@ -1,6 +1,6 @@
 # Notes for working on this repository
 
-- FLAME is a **Scored Game** made with EduGame Kit (github.com/togetherings/edugame-kit). **Each lesson is a package**
+- FLAME is a **Scored Game** made with Edugame Kit (github.com/togetherings/edugame-kit). **Each lesson is a package**
   (its own zip, Kolibri resource and scoreboard; `edugame.json` "packages", config `{"lesson": id}`): ids like
   `rhythm-3` are the scoreboards' names, so never change one after a release. A score in %, 80% passes. A lesson
   can't open another in Kolibri: the result names the next one; on the website, `EduGame.site().next` is a button.
@@ -13,10 +13,12 @@
 - `js/lessons.js` has the lessons (Learn pages, what rhythms and questions they use); `js/rhythm.js` makes, writes
   (ABC) and judges rhythms; `js/staffq.js` makes the staff and keyboard lessons' questions; `js/music.js` the music
   basics; all four run in Node (`tests/unit.js`). `js/sound.js` is sound and timing, `js/piano.js` the piano (keys
-  carry data-midi; lit keys get a mark as well as a colour), `game.js` Learn, Try and Check for both kinds of
+  carry data-midi; lit keys get a mark as well as a colour; the computer's letters show on them only once the
+  learner has pressed a key on the computer keyboard, or as Options say; note names only on Learn pages), `game.js` Learn, Try and Check for both kinds of
   lesson ("notes" lessons, with or without a clef, and rhythm ones). `menu.html` and `menu/` are the website's menu
-  (the kit's starter, never in a zip); FLAME's `menu/menu.js` numbers each unit's card from 1 and widens a review
-  alone in its row (`"review": true` in its package's `config.menu`): keep those when updating it from the kit.
+  (the kit's starter, never in a zip, unchanged: update it by copying the kit's). Each unit is a card
+  (`config.menu.group`), numbered from 1 (`"numbers": "card"` in `pages.menu`); a review has `"review": true` (the
+  whole row, a ★, not counted).
 - A new lesson needs: its data in `js/lessons.js`, its package in `edugame.json` (with `config.menu.group`, its
   unit's card), its board name in `scoring.boards.names`, and its words in every `lang/*.json`.
 - The browser test answers questions from `#music`'s `data-answer` (a button) or `data-play` (keys to play): keep
@@ -35,5 +37,5 @@
 - Every update: bump `version` in `edugame.json`, add a CHANGELOG section (a plain `## X.Y.Z` heading), and run
   `edugame check .`, `node tests/unit.js` and `python -m tests.e2e_browser` (about 10 minutes: it plays rhythms in
   real time; `--only lessons` and so on runs a part). GitHub also plays it in a real Kolibri
-  and on the Kolibri Games games page.
+  and on the Edugame Hub games page.
 - Changes reach `main` through pull requests only; the owner merges and publishes releases (tag `vX.Y.Z`).

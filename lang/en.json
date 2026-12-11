@@ -3,7 +3,7 @@
     "name": "English",
     "dir": "ltr"
   },
-  "_style": "Words players see: sentence case for everything, titles and buttons too (\"Play again\", not \"Play Again\"), plain words, active voice, and the Oxford comma in English lists of three or more. Names keep their capitals and have one agreed name in each language: list them in _names, in groups (EduGame Kit's docs/LANGUAGES.md, \"Names\"). Keyboard keys are the kit's.",
+  "_style": "Words players see: sentence case for everything, titles and buttons too (\"Play again\", not \"Play Again\"), plain words, active voice, and the Oxford comma in English lists of three or more. Names keep their capitals and have one agreed name in each language: list them in _names, in groups (Edugame Kit's docs/LANGUAGES.md, \"Names\"). Keyboard keys are the kit's.",
   "_names": {
     "Game": [
       "FLAME"
@@ -17,7 +17,10 @@
     "learn.rhythm-1.1": "Learn pages: paragraphs are separated by a blank line (\\n\\n), and **bold** marks the words a page teaches.",
     "count_and": "Said between beats when counting eighth notes: 1 and 2 and.",
     "about": "The About panel (ⓘ in the header): what FLAME is, in a few short paragraphs.",
-    "credits": "The About panel: other people's work FLAME uses. Keep names as they are."
+    "credits": "The About panel: other people's work FLAME uses. Keep names as they are.",
+    "option.letters": "Options: whether the piano's keys show the computer keyboard's letters. Until a learner presses a key on the computer keyboard, they don't, so a beginner doesn't take the letter on a key for its note's name.",
+    "keys.t_names": "In the list of keys: in a language whose note names are letters (C D E F G A B), pressing that letter chooses that note's name as the answer.",
+    "piano.hint": "Under the piano while its keys don't show the computer's letters (not on phones and tablets)."
   },
   "note.C": "C",
   "note.D": "D",
@@ -32,6 +35,9 @@
   "piano.lower": "◀ Lower",
   "piano.higher": "Higher ▶",
   "piano.key": "{note} (key {key})",
+  "piano.key_letter": "Key {key}",
+  "piano.label": "Piano",
+  "piano.hint": "On a computer, its letter keys play this piano too: press one to see which.",
   "title": "FLAME",
   "description": "Fundamentals of learning and applying musical elements: learn to read music, from rhythms to notes on the staff, and play what you read.",
   "score_label": "Score",
@@ -115,8 +121,8 @@
   "keys.k_hold": "Hold it down",
   "keys.t_hold": "Hold a long note",
   "keys.answers_title": "Answers",
-  "keys.k_answers": "1–4",
   "keys.t_answers": "Choose an answer",
+  "keys.t_names": "Choose the note with that name",
   "kit.menu": "Lessons",
   "learn.tapping": "To play a rhythm here, **tap**: with the round Tap button, the Space bar, or any letter key.\n\nEach rhythm starts with a bar of clicks that **count you in**. Tap along with those clicks too: they let the game allow for any delay in your screen or speakers. Then tap once for each note.",
   "learn.rhythm-1.1": "Music has a **beat**: a steady pulse that keeps going, like footsteps or a heartbeat. Musicians often practise with a **metronome**, which clicks on every beat.\n\nPress **Listen**: the metronome counts you in with 4 clicks, then clicks 8 beats while each note lights up.",
@@ -316,5 +322,9 @@
   "a.third": "The third",
   "hint.read_treble": "Find a note you know, and count steps from it: the treble clef curls round G (line 2), and middle C sits on its own short line below the staff.",
   "hint.read_bass": "Find a note you know, and count steps from it: the bass clef's dots sit either side of F (line 4), and middle C sits on its own short line above the staff.",
-  "hint.staffhalf": "E to F and B to C are half steps. Every other step between white keys is a whole step."
+  "hint.staffhalf": "E to F and B to C are half steps. Every other step between white keys is a whole step.",
+  "option.letters": "Letters on the piano",
+  "option.letters_auto": "Once I play with the keyboard",
+  "option.letters_on": "Always",
+  "option.letters_off": "Never"
 }

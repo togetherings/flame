@@ -7,7 +7,7 @@ on a piano, on the screen or on your computer keyboard. It's for anyone learning
 with a teacher.
 
 FLAME works in Kolibri (through Kolibri Studio), Moodle and other learning systems, RACHEL, Sugarizer, and Kiwix,
-and on its own web page. It's made with [EduGame Kit](https://github.com/togetherings/edugame-kit). English and
+and on its own web page. It's made with [Edugame Kit](https://github.com/togetherings/edugame-kit). English and
 French.
 
 ## Lessons so far
@@ -78,7 +78,7 @@ node tests/unit.js              # the music basics
 python -m tests.e2e_browser     # plays every lesson in Chromium (pip install playwright)
 ```
 
-GitHub runs these on every pull request, and also plays the game in a real Kolibri and on the Kolibri Games games
+GitHub runs these on every pull request, and also plays the game in a real Kolibri and on the Edugame Hub games
 page. [CLAUDE.md](CLAUDE.md) has the rules the code follows.
 
 ## Licences

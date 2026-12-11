@@ -8,8 +8,26 @@
   shown, name it, find the note named among three, and a half or a whole step between two notes.
 - **The piano shows each lesson's range**, up to A3 to C6 (treble) and E2 to E4 (bass). The letter keys play 18
   keys; Z and X (or Lower and Higher) move them an octave where the piano shows more, and it says which they play.
-- **The website's menu has a card for each unit**, each numbered from 1. Reviews have a ★ and take the whole row
-  when they're alone in it.
+- **The website's menu has a card for each unit**, each numbered from 1. Reviews have a ★ and always take a whole
+  row of their own, below their unit's lessons. "Next" is the lesson after the last one done, a review too, and the
+  number keys 1-9 open the lessons in the card you're in. These are EduGame Kit 0.5.2's menu settings (`"numbers":
+  "card"`, `"review": true`), and `menu/menu.js` is the kit's again.
+- **No computer letters on the piano's keys until the learner uses the keyboard:** a beginner could take the A on the
+  key that plays C for its name. Any key pressed (Tab, an arrow, a letter) shows them from then on (kept on the
+  device), and Options can show them always or never. Until then, a line under the piano says a computer's letter
+  keys play it too (not on phones and tablets). Learn pages also show the names of the notes taught so far on their
+  keys, never in questions, which ask for them (not to screen readers either).
+- **Note names by their letter:** a question answered with a note's name takes the key with that letter (C for C),
+  in a language that names notes with letters, like English; French (do ré mi) keeps 1-7. Meanwhile the piano
+  doesn't play from the computer keyboard. Questions answered on the piano are still played on it, since they
+  teach where each note is.
+- **Screen readers:** each question is read out (`EduGame.prompt`) and describes the answer buttons and the piano,
+  so their "where am I" key reads it again; feedback is read once, not twice; the piano is an application while it
+  plays, so its letters reach it in their browse mode too.
+- **Fixed:** after the list of keys (⌨, ? or /) had been opened once, the computer keyboard stopped playing the
+  piano: its closed panel was taken for an open dialog. The piano asks `EduGame.panelOpen` where the kit has it
+  (0.6.1), and otherwise looks for a dialog that shows.
+- Edugame Kit 0.6.0 (Edugame Hub is Kolibri Games' new name).
 
 ## 0.3.0
 

@@ -1,10 +1,10 @@
 """
-The game's browser test: plays it in Chromium on EduGame Kit's test page, which pretends to be a learning
+The game's browser test: plays it in Chromium on Edugame Kit's test page, which pretends to be a learning
 system (Kolibri). The Build workflow runs it (game.yml's "browser-tests" input):
 
     python -m tests.e2e_browser [--screenshots DIR]
 
-Needs EduGame Kit and Playwright: pip install playwright && python -m playwright install chromium.
+Needs Edugame Kit and Playwright: pip install playwright && python -m playwright install chromium.
 Each lesson is a package, so each is served on its own, as a learner gets it. It checks every language
 opens and fits a phone, every word can be read in both themes, the play steps in tests/kolibri_play.py
 work, and plays lessons through Learn, Try, and Check. It fails on any error or warning in the browser.
@@ -234,19 +234,82 @@ def show_me(page, server_for, shots):
     shot(page, shots, "staff-show-me")
 
 
+def play_by_keyboard(game, midi):
+    """Plays a note with the computer key that plays it (the piano's letters start at its C)."""
+    code = game.js("(() => { var p = document.querySelector('#piano .key[data-midi]'), off = %d - 60;"
+                   " return Object.keys(FlameMusic.KEYS).filter(c => FlameMusic.KEYS[c] === off)[0]; })()" % midi)
+    game.page.keyboard.press(code)
+
+
 def clef_letters(page, server_for, shots):
-    """The treble clef's ledger lines: a wider piano, and X moves the letter keys up an octave to reach C6."""
+    """The treble clef's ledger lines: a wider piano, and X moves the letter keys up an octave to reach C6. Learn
+    pages show the note names on the keys; the computer's letters show once a key has been pressed (until then, a
+    line under the piano says they play it), and in Try and Check, which notes they reach."""
     game = open_lesson(page, server_for, "treble-7")
     game.wait_for("!document.getElementById('learn').hidden")
     for _ in range(2):
         game.click("#learn-next")
-    assert game.text(".piano-range") == "Letter keys: C4 to F5", game.text(".piano-range")
+    assert game.js("document.querySelector('.piano-top').hidden"), "no letters, so no letter range, on a Learn page"
+    assert game.text("#piano .key[data-midi='60']") == "C", game.text("#piano .key[data-midi='60']")
+    assert game.js("!document.querySelector('.piano-hint').hidden"), "the line saying the letter keys play it"
     game.click("#learn-text")                                       # the learner taps the game
     page.keyboard.press("KeyX")
-    assert game.text(".piano-range") == "Letter keys: C5 to C6", game.text(".piano-range")
     page.keyboard.press("KeyK")                                     # K is the C an octave above A's
     assert "c'" in game.js("document.getElementById('learn-music').getAttribute('data-abc')"), "C6 on the staff"
+    assert game.js("document.querySelector(\"#piano .key[data-midi='72']\").textContent") == "CA", "the name, then the letter"
+    assert game.js("document.querySelector('.piano-hint').hidden"), "no need for the line now"
     shot(page, shots, "treble-ledger")
+    game.click("#learn-skip")
+    while True:                                                     # a question played on the piano
+        game.wait_for(ITEM_READY)
+        if game.js("document.getElementById('music').hasAttribute('data-play')"):
+            break
+        kolibri_play.do_item(game)
+    assert game.text(".piano-range") == "Letter keys: C4 to F5", game.text(".piano-range")
+    assert game.text("#piano .key[data-midi='60']") == "A", "the letters, once the keyboard has played"
+    assert not game.js("document.querySelector('#piano .key-name')"), "no names in a question"
+
+
+def name_keys(page, server_for, shots):
+    """Questions answered with a name: the letter key chooses it (English names notes with letters), and the piano
+    doesn't play from the keyboard meanwhile. Its letters stay off the keys until a key has been pressed."""
+    game = open_lesson(page, server_for, "treble-3")
+    game.wait_for("!document.getElementById('learn').hidden")
+    assert game.text("#piano .key[data-midi='60']") == "C", "the names taught, on a Learn page"
+    game.click("#learn-skip")
+    named = played = 0
+    pressed = False                                                 # no key pressed yet: no letters on the piano
+    while True:
+        game.wait_for(ITEM_READY + " || " + DONE)
+        if game.js(DONE):
+            break
+        want = game.js("document.getElementById('music').getAttribute('data-answer')")
+        keys = game.js("document.getElementById('music').getAttribute('data-play')")
+        if want in ("C", "D", "E", "F", "G", "A", "B"):
+            assert game.js("document.querySelector('#piano .piano-keys').getAttribute('role')") == "group"
+            if not named:
+                rows = testing.check_keys_list(page, where=game.frame)
+                assert ("C D E F G A B", "Choose the note with that name") in rows, rows
+                assert not [r for r in rows if r[1] == "Play the white keys"], "the piano's keys aren't in use"
+            pressed = True
+            page.keyboard.press(want.lower())
+            named += 1
+        elif keys:
+            assert game.js("document.querySelector('#piano .piano-keys').getAttribute('role')") == "application"
+            letter = game.text("#piano .key[data-midi='60']")
+            assert letter == ("A" if pressed else ""), (pressed, letter)
+            assert game.js("document.querySelector('.piano-hint').hidden") == pressed
+            pressed = True
+            play_by_keyboard(game, json.loads(keys)[0])
+            played += 1
+        else:
+            kolibri_play.do_item(game)
+            continue
+        game.wait_for("document.getElementById('feedback').textContent !== ''")
+        said = game.text("#feedback")
+        assert "Not quite" not in said, said
+    assert named and played > 1, (named, played)
+    shot(page, shots, "name-keys")
 
 
 def check_menu(page, shots):
@@ -272,8 +335,12 @@ def check_menu(page, shots):
         numbers = page.eval_on_selector_all(".eg-menu-card:nth-child(2) .eg-menu-mark", "ms => ms.map(m => m.textContent)")
         assert numbers[0] == "1" and numbers[-1] == "★", numbers
         wide = page.eval_on_selector_all("li[data-review]", "ls => ls.map(l => l.className === 'wide')")
-        # Rhythm: 8 lessons, so its review is alone in its row; the others: 7, so they share a row.
-        assert wide == [True, False, False, False], wide
+        assert wide == [True, True, True, True], "every review takes the whole row: %s" % wide
+        # The staff unit has 7 lessons: lesson 7 keeps its row, with the space beside it empty, and the review
+        # goes on the next row.
+        staff = page.locator(".eg-menu-card").nth(1)
+        last, review = staff.locator("li:not([data-review])").last.bounding_box(), staff.locator("li[data-review]").bounding_box()
+        assert review["y"] > last["y"] + last["height"] - 1 and review["width"] > last["width"] * 1.8, (last, review)
         if shots:
             page.screenshot(path=os.path.join(shots, "menu.png"), full_page=True)
     finally:
@@ -328,15 +395,27 @@ def check_french(page, server_for, shots):
     shot(page, shots, "learn-fr")
     game = open_lesson(page, server_for, "staff-6", lang="fr")
     game.wait_for("!document.getElementById('learn').hidden")
-    assert game.text("#piano .key[data-midi='60']") == "Q", "AZERTY letters on the piano"
+    assert game.text("#piano .key[data-midi='60']") == "do", "the names taught on the keys, in French"
     game.click("#learn-skip")
-    while True:                        # until a question names a key
+    named = played = 0
+    while not (named and played > 1):  # a question that names a key, and two played on the piano
         game.wait_for(ITEM_READY)
+        keys = game.js("document.getElementById('music').getAttribute('data-play')")
         if game.js("document.querySelector('#answers button.answer') !== null"):
-            break
-        kolibri_play.do_item(game)
-    names = game.frame.eval_on_selector_all("#answers button.answer", "bs => bs.map(b => b.textContent)")
-    assert names == ["do", "ré", "mi", "fa", "sol", "la", "si"], names
+            names = game.frame.eval_on_selector_all("#answers button.answer", "bs => bs.map(b => b.textContent)")
+            assert names == ["do", "ré", "mi", "fa", "sol", "la", "si"], names
+            rows = testing.check_keys_list(page, where=game.frame)
+            assert not [r for r in rows if r[1] == "Choisir la note qui porte ce nom"], "do ré mi: no letter keys"
+            named += 1
+            kolibri_play.do_item(game)
+        elif keys:
+            if played:
+                assert game.text("#piano .key[data-midi='60']") == "Q", "AZERTY letters on the piano"
+            play_by_keyboard(game, json.loads(keys)[0])
+            played += 1
+            game.wait_for("document.getElementById('feedback').textContent !== ''")
+        else:
+            kolibri_play.do_item(game)
     shot(page, shots, "staff-fr")
 
 
@@ -374,6 +453,7 @@ def main():
                 ("clef-checks", lambda: check_lessons(page, server_for, shots,
                                                       ["treble-%s" % i for i in "1234567r"] + ["bass-%s" % i for i in "1234567r"])),
                 ("clef-letters", lambda: clef_letters(page, server_for, shots)),
+                ("name-keys", lambda: name_keys(page, server_for, shots)),
                 ("menu", lambda: check_menu(page, shots)),
                 ("play-steps", lambda: testing.play_steps(page, server_for("rhythm-2"), ROOT, shots=shots)),
                 ("learn-and-try", lambda: learn_and_try(page, server_for, shots)),
