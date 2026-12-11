@@ -18,6 +18,7 @@
   "piano.key": "{note} (touche {key})",
   "piano.key_letter": "Touche {key}",
   "piano.label": "Piano",
+  "piano.hint": "Sur un ordinateur, les lettres du clavier jouent aussi ce piano : appuie sur l'une d'elles pour les voir.",
   "title": "FLAME",
   "description": "Apprends à lire la musique, des rythmes jusqu'aux notes sur la portée, et joue ce que tu lis.",
   "score_label": "Score",

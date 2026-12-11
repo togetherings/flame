@@ -243,18 +243,21 @@ def play_by_keyboard(game, midi):
 
 def clef_letters(page, server_for, shots):
     """The treble clef's ledger lines: a wider piano, and X moves the letter keys up an octave to reach C6. Learn
-    pages show the note names on the keys, never the computer's letters; once the learner has played with the
-    computer keyboard, Try and Check show them, and which notes they reach."""
+    pages show the note names on the keys; the computer's letters show once a key has been pressed (until then, a
+    line under the piano says they play it), and in Try and Check, which notes they reach."""
     game = open_lesson(page, server_for, "treble-7")
     game.wait_for("!document.getElementById('learn').hidden")
     for _ in range(2):
         game.click("#learn-next")
     assert game.js("document.querySelector('.piano-top').hidden"), "no letters, so no letter range, on a Learn page"
     assert game.text("#piano .key[data-midi='60']") == "C", game.text("#piano .key[data-midi='60']")
+    assert game.js("!document.querySelector('.piano-hint').hidden"), "the line saying the letter keys play it"
     game.click("#learn-text")                                       # the learner taps the game
     page.keyboard.press("KeyX")
     page.keyboard.press("KeyK")                                     # K is the C an octave above A's
     assert "c'" in game.js("document.getElementById('learn-music').getAttribute('data-abc')"), "C6 on the staff"
+    assert game.js("document.querySelector(\"#piano .key[data-midi='72']\").textContent") == "CA", "the name, then the letter"
+    assert game.js("document.querySelector('.piano-hint').hidden"), "no need for the line now"
     shot(page, shots, "treble-ledger")
     game.click("#learn-skip")
     while True:                                                     # a question played on the piano
@@ -269,12 +272,13 @@ def clef_letters(page, server_for, shots):
 
 def name_keys(page, server_for, shots):
     """Questions answered with a name: the letter key chooses it (English names notes with letters), and the piano
-    doesn't play from the keyboard meanwhile. Its letters stay off the keys until the keyboard has played a note."""
+    doesn't play from the keyboard meanwhile. Its letters stay off the keys until a key has been pressed."""
     game = open_lesson(page, server_for, "treble-3")
     game.wait_for("!document.getElementById('learn').hidden")
     assert game.text("#piano .key[data-midi='60']") == "C", "the names taught, on a Learn page"
     game.click("#learn-skip")
     named = played = 0
+    pressed = False                                                 # no key pressed yet: no letters on the piano
     while True:
         game.wait_for(ITEM_READY + " || " + DONE)
         if game.js(DONE):
@@ -287,14 +291,15 @@ def name_keys(page, server_for, shots):
                 rows = testing.check_keys_list(page, where=game.frame)
                 assert ("C D E F G A B", "Choose the note with that name") in rows, rows
                 assert not [r for r in rows if r[1] == "Play the white keys"], "the piano's keys aren't in use"
+            pressed = True
             page.keyboard.press(want.lower())
             named += 1
         elif keys:
             assert game.js("document.querySelector('#piano .piano-keys').getAttribute('role')") == "application"
-            if played:                                              # the letters, once the keyboard has played
-                game.wait_for("document.querySelector(\"#piano .key[data-midi='60']\").textContent === 'A'", 3)
             letter = game.text("#piano .key[data-midi='60']")
-            assert letter == ("" if not played else "A"), (played, letter)
+            assert letter == ("A" if pressed else ""), (pressed, letter)
+            assert game.js("document.querySelector('.piano-hint').hidden") == pressed
+            pressed = True
             play_by_keyboard(game, json.loads(keys)[0])
             played += 1
         else:

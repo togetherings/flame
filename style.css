@@ -75,6 +75,9 @@ button.tap.down { transform: scale(.94); filter: brightness(1.15); }
    letter that plays it (smaller, below). */
 .piano .key-name { font-weight: 700; font-size: .95rem; }
 .piano .key-letter { font-size: .75rem; }
+.piano-hint { color: var(--muted); font-size: .9rem; text-align: center; margin: .4rem 0 0; }
+/* Phones and tablets: no computer keyboard to speak of */
+@media (hover: none) and (pointer: coarse) { .piano-hint { display: none; } }
 .piano .key.lit::before, .piano .key.good::before { font-size: 1rem; line-height: 1; }
 .piano .key.lit::before { content: "●"; }
 .piano .key.good::before { content: "✓"; }

@@ -12,10 +12,11 @@
   row of their own, below their unit's lessons. "Next" is the lesson after the last one done, a review too, and the
   number keys 1-9 open the lessons in the card you're in. These are EduGame Kit 0.5.2's menu settings (`"numbers":
   "card"`, `"review": true`), and `menu/menu.js` is the kit's again.
-- **No computer letters on the piano's keys until they're used:** a beginner could take the A on the key that plays C
-  for its name. The keys show the letters once the learner plays a note with the computer keyboard (kept on the
-  device), and Options can show them always or never. Learn pages show the names of the notes taught so far on
-  their keys instead, never in questions, which ask for them (not to screen readers either).
+- **No computer letters on the piano's keys until the learner uses the keyboard:** a beginner could take the A on the
+  key that plays C for its name. Any key pressed (Tab, an arrow, a letter) shows them from then on (kept on the
+  device), and Options can show them always or never. Until then, a line under the piano says a computer's letter
+  keys play it too (not on phones and tablets). Learn pages also show the names of the notes taught so far on their
+  keys, never in questions, which ask for them (not to screen readers either).
 - **Note names by their letter:** a question answered with a note's name takes the key with that letter (C for C),
   in a language that names notes with letters, like English; French (do ré mi) keeps 1-7. Meanwhile the piano
   doesn't play from the computer keyboard. Questions answered on the piano are still played on it, since they
@@ -24,7 +25,8 @@
   so their "where am I" key reads it again; feedback is read once, not twice; the piano is an application while it
   plays, so its letters reach it in their browse mode too.
 - **Fixed:** after the list of keys (⌨, ? or /) had been opened once, the computer keyboard stopped playing the
-  piano: its closed panel was taken for an open dialog.
+  piano: its closed panel was taken for an open dialog. The piano asks `EduGame.panelOpen` where the kit has it
+  (0.6.1), and otherwise looks for a dialog that shows.
 - Edugame Kit 0.6.0 (Edugame Hub is Kolibri Games' new name).
 
 ## 0.3.0

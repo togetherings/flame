@@ -23,8 +23,8 @@
   var showing = [];                  // Show me's timers, so a new page can stop them
 
   EduGame.addHelpOption();           // Options: Help - Until I know it / Always / Never
-  // Options: the computer keyboard's letters on the piano's keys - once the learner plays with it (kept on this
-  // device), always, or never. Learn pages show the note names taught instead, unless "Always".
+  // Options: the computer keyboard's letters on the piano's keys - once the learner uses the keyboard (any key: kept
+  // on this device), always, or never. Until then a line under the piano says its letter keys play it.
   EduGame.addOption({ key: "letters", label: "option.letters", keep: "device", "default": "auto", choices: [
     { value: "auto", label: "option.letters_auto" }, { value: "on", label: "option.letters_on" },
     { value: "off", label: "option.letters_off" }] });
@@ -35,18 +35,20 @@
     var choice = EduGame.option("letters");
     if (choice === "on") return true;
     if (choice === "off") return false;
-    return keyboardUsed && phase !== "learn";
+    return keyboardUsed;
   }
+  // The learner has a keyboard: any key pressed (Tab, an arrow, a letter) shows the piano's letters from now on
+  document.addEventListener("keydown", function () {
+    if (keyboardUsed) return;
+    keyboardUsed = true;
+    try { window.localStorage.setItem(KEYBOARD_USED, "1"); } catch (e) { /* storage blocked */ }
+    if (piano.active) piano.relabel();
+  }, true);
 
   var piano = window.FlamePiano.create($("piano"), {
     onNote: function (midi) { pianoNote(midi); },
     letters: lettersOn,
-    onKeyboard: function () {
-      if (keyboardUsed) return;
-      keyboardUsed = true;
-      try { window.localStorage.setItem(KEYBOARD_USED, "1"); } catch (e) { /* storage blocked */ }
-      piano.relabel();
-    }
+    hint: function () { return EduGame.option("letters") !== "off"; }
   });
   EduGame.on("optionchange", function (e) { if (e.key === "letters" && piano.active) piano.relabel(); });
 

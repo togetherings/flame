@@ -40,11 +40,13 @@ Z X                         an octave lower, higher
 - The keys are matched by `event.code`, so a French (AZERTY) keyboard plays the same notes from the same places:
   its keys read Q S D F G H J K L M Ù, Z E T Y U O P, and W X. Each language's `lang/*.json` writes the letters
   its usual keyboard shows (`piano.white`, `piano.black`, `piano.octave`).
-- **The letters show on the piano's keys only once the learner has played a note with the computer keyboard**
-  (kept on the device, `flame.keyboard_used`), or always or never as Options say ("Letters on the piano"). A
-  beginner tapping the screen never sees them, so the A on the key that plays C is never taken for its name. Learn
-  pages show the names of the notes the lesson has taught (its `names`) on their keys instead, and the letters
-  only with "Always"; Try and Check never show names, not even to screen readers, since questions ask for them.
+- **The letters show on the piano's keys only once the learner has pressed a key on the computer keyboard** (any
+  key: Tab, an arrow, a letter; kept on the device, `flame.keyboard_used`), or always or never as Options say
+  ("Letters on the piano"). A beginner tapping the screen never sees them, so the A on the key that plays C is never
+  taken for its name. Until they show, a line under the piano says a computer's letter keys play it too (hidden on
+  phones and tablets: `hover: none` and `pointer: coarse`, and with "Never"). Learn pages show the names of the
+  notes the lesson has taught (its `names`) on their keys, above the letters; Try and Check never show names, not
+  even to screen readers, since questions ask for them.
 - **Questions answered with a note's name** (`namekey`, `readname`) take the key with that name's letter (C for
   C), in a language whose note names are single letters (English; `nameKeys()` in game.js checks the words), as
   well as 1-7. French names notes do ré mi, so it keeps 1-7 only. Meanwhile the piano doesn't play from the

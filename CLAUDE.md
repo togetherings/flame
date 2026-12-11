@@ -14,7 +14,7 @@
   (ABC) and judges rhythms; `js/staffq.js` makes the staff and keyboard lessons' questions; `js/music.js` the music
   basics; all four run in Node (`tests/unit.js`). `js/sound.js` is sound and timing, `js/piano.js` the piano (keys
   carry data-midi; lit keys get a mark as well as a colour; the computer's letters show on them only once the
-  learner has played with the computer keyboard, or as Options say; note names only on Learn pages), `game.js` Learn, Try and Check for both kinds of
+  learner has pressed a key on the computer keyboard, or as Options say; note names only on Learn pages), `game.js` Learn, Try and Check for both kinds of
   lesson ("notes" lessons, with or without a clef, and rhythm ones). `menu.html` and `menu/` are the website's menu
   (the kit's starter, never in a zip, unchanged: update it by copying the kit's). Each unit is a card
   (`config.menu.group`), numbered from 1 (`"numbers": "card"` in `pages.menu`); a review has `"review": true` (the

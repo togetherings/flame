@@ -18,8 +18,9 @@
     "count_and": "Said between beats when counting eighth notes: 1 and 2 and.",
     "about": "The About panel (ⓘ in the header): what FLAME is, in a few short paragraphs.",
     "credits": "The About panel: other people's work FLAME uses. Keep names as they are.",
-    "option.letters": "Options: whether the piano's keys show the computer keyboard's letters. Until a learner plays with the computer keyboard, they don't, so a beginner doesn't take the letter on a key for its note's name.",
-    "keys.t_names": "In the list of keys: in a language whose note names are letters (C D E F G A B), pressing that letter chooses that note's name as the answer."
+    "option.letters": "Options: whether the piano's keys show the computer keyboard's letters. Until a learner presses a key on the computer keyboard, they don't, so a beginner doesn't take the letter on a key for its note's name.",
+    "keys.t_names": "In the list of keys: in a language whose note names are letters (C D E F G A B), pressing that letter chooses that note's name as the answer.",
+    "piano.hint": "Under the piano while its keys don't show the computer's letters (not on phones and tablets)."
   },
   "note.C": "C",
   "note.D": "D",
@@ -36,6 +37,7 @@
   "piano.key": "{note} (key {key})",
   "piano.key_letter": "Key {key}",
   "piano.label": "Piano",
+  "piano.hint": "On a computer, its letter keys play this piano too: press one to see which.",
   "title": "FLAME",
   "description": "Fundamentals of learning and applying musical elements: learn to read music, from rhythms to notes on the staff, and play what you read.",
   "score_label": "Score",
