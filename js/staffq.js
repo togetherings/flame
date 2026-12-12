@@ -6,8 +6,11 @@
    note there (E4 on the bottom line), so the piano, from middle C, lines up with the staff.
 
    The piano shows C4 to F5 (MIDI 60 to 77), fixed. A question is one of these kinds:
-     buttons:  "linespace", "whichline", "higher", "stepskip", "whichgroup", "namekey", "halfwhole"
-     playing:  "direction" (two notes going the same way), "playstep", "group", "findname", "middlec", "playhalf"
+     buttons:  "linespace", "whichline", "higher", "stepskip", "whichgroup", "namekey", "halfwhole", "nameblack"
+     playing:  "direction" (two notes going the same way), "playstep", "group", "findname", "middlec", "playhalf",
+               "playacc"
+   A note with a sharp, flat or natural is written as a letter and "#", "b" or "=" ("F#", "Bb", "F="): ABC
+   notation's own signs (^, _ and =) don't read well in a test's output, and these are only ids, never shown.
    {kind, positions (on the staff), lit (keys lit), say (what the question's words need), answer, options}.
    A playing question's answer is {notes: how many notes it wants, ok: function (played) -> true or false}, and
    example: notes that answer it (for the tests).
@@ -32,6 +35,10 @@
   function midiAt(p) { return M.midi(M.atPosition(p, "treble")); }
   function pick(list, random) { return list[Math.floor(random() * list.length)]; }
   function groupOf(m) { return [1, 3].indexOf(M.pitchClass(m)) >= 0 ? 2 : 3; }
+
+  var SIGN = { sharp: "#", flat: "b", natural: "=" };
+  /** A black key's name as a sharp (the white key below it, raised) or a flat (the white key above it, lowered). */
+  function blackName(m, form) { return form === "sharp" ? nameOf(m - 1) + "#" : nameOf(m + 1) + "b"; }
 
   function only(list) { return { notes: 1, ok: function (played) { return list.indexOf(played[0]) >= 0; } }; }
 
@@ -123,6 +130,23 @@
         else from = LOW + Math.floor(random() * (HIGH - LOW - 1));
         return { kind: kind, lit: [from, from + (want === "half" ? 1 : 2)], answer: want, options: ["half", "whole"] };
       }
+      case "playacc": {       // want: "sharp", "flat" or "natural"; play the note named, with its sign (any octave)
+        var letters = { sharp: ["C", "D", "F", "G", "A"], flat: ["D", "E", "G", "A", "B"], natural: NAMES }[want];
+        var letter = pick(letters, random), by = { sharp: 1, flat: -1, natural: 0 }[want];
+        var keys = whites().filter(function (m) { return nameOf(m) === letter; })
+          .map(function (m) { return m + by; }).filter(function (m) { return m >= LOW && m <= HIGH; });
+        return { kind: kind, say: letter + SIGN[want], answer: only(keys), example: [keys[0]] };
+      }
+      case "nameblack": {     // want: "sharp" or "flat"; a black key is lit; three names to choose from, one its own
+        start = pick(blacks(), random);
+        var own = blackName(start, want), others = [];
+        while (others.length < 2) {
+          var other = blackName(pick(blacks(), random), want);
+          if (other !== own && others.indexOf(other) < 0) others.push(other);
+        }
+        var options = [own].concat(others).sort();
+        return { kind: kind, lit: [start], answer: own, options: options };
+      }
       case "playhalf": {      // want: "half-up", "half-down", "whole-up" or "whole-down"; a key is lit
         var by = (want.indexOf("whole") === 0 ? 2 : 1) * (want.indexOf("up") > 0 ? 1 : -1);
         do { start = LOW + Math.floor(random() * (HIGH - LOW + 1)); } while (start + by < LOW || start + by > HIGH);
@@ -148,6 +172,8 @@
       case "middlec": return [60];
       case "halfwhole": return ["half", "whole"];
       case "playhalf": return ["half-up", "half-down", "whole-up", "whole-down"];
+      case "playacc": return ["sharp", "flat", "natural", "sharp", "flat"];   // a natural now and then
+      case "nameblack": return ["sharp", "flat"];
     }
     throw new Error("not a kind of question: " + kind);
   }
@@ -156,7 +182,7 @@
   function right(question, value) { return String(value) === String(question.answer); }
 
   var StaffQ = { LOW: LOW, HIGH: HIGH, NAMES: NAMES, make: make, wants: wants, right: right, midiAt: midiAt,
-    nameOf: nameOf, isWhite: isWhite, whites: whites, blacks: blacks, groupOf: groupOf };
+    nameOf: nameOf, isWhite: isWhite, whites: whites, blacks: blacks, groupOf: groupOf, blackName: blackName };
   if (typeof module !== "undefined" && module.exports) module.exports = StaffQ;
   else root.FlameStaffQ = StaffQ;
 })(this);

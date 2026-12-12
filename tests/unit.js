@@ -222,7 +222,7 @@ test("every kind of question, made 50 times for each answer, is right about its 
   var random = R.seeded(11), names = ["C", "D", "E", "F", "G", "A", "B"];
   function onPiano(m) { return m >= Q.LOW && m <= Q.HIGH; }
   ["linespace", "whichline", "higher", "direction", "stepskip", "playstep", "group", "whichgroup", "findname",
-   "namekey", "middlec", "halfwhole", "playhalf"].forEach(function (kind) {
+   "namekey", "middlec", "halfwhole", "playhalf", "playacc", "nameblack"].forEach(function (kind) {
     Q.wants(kind, names).forEach(function (want) {
       for (var k = 0; k < 50; k++) {
         var q = Q.make(kind, want, random, names), what = kind + " " + want + " " + JSON.stringify(q);
@@ -267,6 +267,23 @@ test("every kind of question, made 50 times for each answer, is right about its 
             assert.strictEqual(q.lit[1] - q.lit[0], q.answer === "half" ? 1 : 2, what); break;
           case "playhalf":
             assert.strictEqual(q.example[0] - q.lit[0], (want.indexOf("whole") === 0 ? 2 : 1) * (want.indexOf("up") > 0 ? 1 : -1), what); break;
+          case "playacc":
+            var base = Q.whites().filter(function (m) { return Q.nameOf(m) === q.say.charAt(0); })[0];
+            var by = { "#": 1, "b": -1, "=": 0 }[q.say.charAt(1)];
+            assert.strictEqual(((q.example[0] - by) % 12 + 12) % 12, base % 12, "the white key moved by its sign: " + what);
+            assert.strictEqual(Q.isWhite(q.example[0]), want === "natural", what);
+            assert.ok(q.answer.ok([q.example[0] + 12 <= Q.HIGH ? q.example[0] + 12 : q.example[0]]), "any octave: " + what);
+            assert.ok(!q.answer.ok([q.example[0] + 1]) && !q.answer.ok([q.example[0] - 1]), "a key either side is wrong: " + what); break;
+          case "nameblack":
+            assert.ok(!Q.isWhite(q.lit[0]), what);
+            assert.strictEqual(q.answer, Q.blackName(q.lit[0], want), what);
+            assert.strictEqual(q.options.length, 3, what);
+            q.options.forEach(function (o) {
+              assert.strictEqual(o.charAt(1), want === "sharp" ? "#" : "b", "every choice the same sign: " + what);
+              var key = Q.blacks().filter(function (m) { return Q.blackName(m, want) === o; });
+              assert.strictEqual(key.length > 0, true, "a real black key's name: " + what);
+              if (o !== q.answer) assert.ok(key.indexOf(q.lit[0]) < 0, "the others name other keys: " + what);
+            }); break;
         }
       }
     });
@@ -342,6 +359,20 @@ test("every clef lesson's questions, made 30 times for each note it asks about, 
           }
         }
       });
+    });
+  });
+});
+
+test("the clef lessons 1 to 4 bring two new notes each, and never a note again as if it were new", function () {
+  ["treble", "bass"].forEach(function (c) {
+    var known = [];
+    [1, 2, 3, 4].forEach(function (n, i) {
+      var lesson = L.find(c + "-" + n), asks = lesson.asks.filter(function (a, k) { return lesson.asks.indexOf(a) === k; });
+      var fresh = asks.filter(function (a) { return known.indexOf(a) < 0; });
+      assert.strictEqual(fresh.length, 2, lesson.id + " " + fresh);
+      assert.strictEqual(fresh.length, asks.length, lesson.id + " asks about a note an earlier lesson taught: " + asks);
+      assert.ok(lesson.notes.length >= 2, lesson.id);
+      known = known.concat(fresh);
     });
   });
 });

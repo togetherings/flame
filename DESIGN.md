@@ -116,7 +116,7 @@ other.
 
 ```
 Rhythm ─▶ The staff and the keyboard ─┬─▶ Treble clef ─┐
-(everyone;                            └─▶ Bass clef ───┼─▶ Playing ─▶ Sharps and flats ─┬─▶ Sharp keys ─┐
+(everyone;                            └─▶ Bass clef ───┼─▶ Playing ─▶ Keys ─────────────┬─▶ Sharp keys ─┐
  percussion may                                        │                               └─▶ Flat keys ──┴─▶ the other
  stop here)                                            └─▶ Both clefs (optional)                             ladder
 ```
@@ -161,8 +161,8 @@ later an option could play the note the instrument actually sounds.
 
 - **In Kolibri**, each lesson is a resource of its own: it can't open another lesson or see another lesson's results.
   The paths are the channel's folders ("Start here: rhythm", "The staff and the keyboard", "Treble clef", "Bass clef",
-  "Both clefs", "Playing", "Sharps and flats", "Sharp keys", "Flat keys", and the optional units), and coaches can make
-  lesson plans from them. A lesson's result screen names the next lesson in its path ("Next: Middle C, D, and E"), with
+  "Both clefs", "Playing", "Keys", "Sharp keys", "Flat keys", and the optional units), and coaches can make
+  lesson plans from them. A lesson's result screen names the next lesson in its path ("Next: D and E"), with
   no button. The channel's description says which path suits which instrument or voice.
 - The shared lesson **"Which path is yours?"** (a Learn page in The staff and the keyboard) lists instruments and voices
   and the folder each should take next.
@@ -219,7 +219,8 @@ while it's held.
 No clef yet, so no note names on the staff. A staff sits above a piano of C4 to F5, fixed (no octave buttons, and
 no note names shown on it). A staff with no clef draws its notes where the treble clef would, so a key played lines
 up with the staff: the bottom line sounds E4, and middle C is the ledger line below. Black keys don't show on the
-staff yet (sharps and flats come later). Questions come from `js/staffq.js`.
+staff yet (sharps and flats are taught on the keyboard here; on the staff, with a clef, in the Keys unit). Questions
+come from `js/staffq.js`.
 
 - **Learn:** pages with a staff, a piano, or both. **Show me** plays the staff's notes in turn, each lit on the staff
   and on the piano, or lights groups of keys. Some pages let the learner play: each white key played shows on the
@@ -236,8 +237,9 @@ staff yet (sharps and flats come later). Questions come from `js/staffq.js`.
 | `staff-4` | Black keys in twos and threes | The repeating pattern, which is how you find your place | Tap a black key in a group of two (or three); is the lit key in a group of two or three? |
 | `staff-5` | C, D, and E | The white keys' names; C just left of two black keys; middle C; D between them, E just right | Play a C (any octave); name the lit key; play middle C |
 | `staff-6` | F, G, A, and B | F just left of three black keys, G and A between, B just right; C to C | Play an F (and so on); name the lit key (asking about F, G, A, and B twice as often) |
-| `staff-7` | Half steps and whole steps | A half step is the very next key, black or white; a whole step has a key between. **E–F and B–C have no black key between them, so they're half steps**, though the staff draws every step the same. Then: **which path is yours?** | Half or whole step? Play a half (or whole) step up (or down) from the lit key |
-| `staff-r` | Review: the staff and the keyboard | | All of these, ten questions |
+| `staff-7` | Half steps and whole steps | A half step is the very next key, black or white; a whole step has a key between. **E–F and B–C have no black key between them, so they're half steps**, though the staff draws every step the same | Half or whole step? Play a half (or whole) step up (or down) from the lit key |
+| `staff-8` | Sharps, flats, and naturals | ♯ raises a note a half step (the next key to the right), ♭ lowers it (the next key to the left), so each black key has two names: F♯ is G♭. ♮ is the plain note, the white key; a note with no sign is natural too. On the keyboard only: a staff with no clef can't name its notes. Then: **which path is yours?** | Play F♯ (or B♭, or F♮: a natural now and then), in any octave; which of three names is the lit black key's (all sharps, or all flats)? |
+| `staff-r` | Review: the staff and the keyboard | | All of these, twelve questions |
 
 The note names took two lessons, not one (C, D, and E, then F, G, A, and B), for beginners' sake.
 
@@ -262,10 +264,10 @@ questions to practise, six in the check, ten in a review), with a clef on the st
 
 | Treble id | Treble lesson | Bass id | Bass lesson | Learn (both) |
 |---|---|---|---|---|
-| `treble-1` | The treble clef and G | `bass-1` | The bass clef and F | The clef marks one line: treble curls round G above middle C; bass's two dots sit either side of F below middle C |
-| `treble-2` | Middle C, D, and E | `bass-2` | Middle C, B, and A | Middle C on its own short line, then step away from it. Treble steps up, two whole steps. Bass steps down, and B is only a **half step** below C: the staff looks the same, the piano shows the difference |
-| `treble-3` | F and G | `bass-3` | G and F | Treble: E to F is a **half step**, the first on the way up. Bass: two whole steps down, to G and then F, the clef's own line |
-| `treble-4` | A, B, and C | `bass-4` | E, D, and C | An octave: middle C to the C above it (treble, passing the half step B–C), or middle C to the C below it (bass, passing the half step F–E) |
+| `treble-1` | The treble clef, G, and middle C | `bass-1` | The bass clef, F, and middle C | The clef marks one line: treble curls round G above middle C; bass's two dots sit either side of F below middle C. Then middle C on its own short line: two notes, so the very first questions have something to tell apart |
+| `treble-2` | D and E | `bass-2` | B and A | Step away from middle C. Treble steps up, two whole steps. Bass steps down, and B is only a **half step** below C: the staff looks the same, the piano shows the difference |
+| `treble-3` | F and A | `bass-3` | G and E | Treble: E to F is a **half step**, the first on the way up; then A, a skip past G (the clef's line, known from lesson 1). Bass: G a whole step below A; then E, a skip past F (the clef's line), and F to E is the **half step** on the way down |
+| `treble-4` | B and C | `bass-4` | D and C | An octave: middle C to the C above it (treble, passing the half step B–C), or middle C to the C below it (bass) |
 | `treble-5` | The C major scale | `bass-5` | The C major scale | You've just read and played C to C. Its pattern is whole, whole, half, whole, whole, whole, half, which is what makes it sound major. All white keys, so no sharps or flats |
 | `treble-6` | The top of the staff | `bass-6` | The bottom of the staff | The rest of the staff: D, E, F (treble), or B, A, G (bass) |
 | `treble-7` | Ledger lines | `bass-7` | Ledger lines | Notes above and below the staff |
@@ -304,13 +306,15 @@ card of its own on the menu ("Playing: treble clef", "Playing: bass clef"; each 
 | `play-t4` | `play-b4` | A whole tune | Eight bars, two to a line (so the notes stay big on a phone), mostly notes with quarter and half rests now and then |
 | `play-tr` | `play-br` | Review: playing | Four tunes, one of each kind |
 
-### Sharps and flats (everyone)
+### Keys (everyone)
+
+Sharps, flats, and naturals are taught on the keyboard in `staff-8`. This unit puts them on the staff and moves on to
+keys.
 
 | Id | Lesson | Learn |
 |---|---|---|
-| `keys-1` | Sharps and flats | Black keys have two names: ♯ is a half step higher, ♭ a half step lower. F♯ and G♭ are the same key |
-| `keys-2` | Naturals, and how long a sign lasts | ♮ cancels a sharp or flat; a sign lasts to the end of the bar |
-| `keys-3` | Key signatures and the circle of fifths | A key signature puts sharps or flats on every bar. The **circle of fifths** shows every major key: clockwise, each key starts a fifth higher and adds one sharp; counter-clockwise, a fifth lower and one more flat. Transposing instruments, and which music uses which keys |
+| `keys-1` | Sharps and flats on the staff | The sign goes before the note, on its line or space; it lasts to the end of the bar; ♮ cancels it |
+| `keys-2` | Key signatures and the circle of fifths | A key signature puts sharps or flats on every bar. The **circle of fifths** shows every major key: clockwise, each key starts a fifth higher and adds one sharp; counter-clockwise, a fifth lower and one more flat. Transposing instruments, and which music uses which keys |
 
 **The circle of fifths** is drawn on every key lesson's Learn page, with the new key lit up and the keys already
 learned marked, so each key has a place to hang on. It's a reference to look at, not something to memorize.
