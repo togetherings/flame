@@ -200,7 +200,7 @@
       { text: "learn.treble-7.2", example: { notes: ["F5", "G5", "A5", "B5", "C6"], labels: ["note.F", "note.G", "note.A", "note.B", "note.C"], play: true, piano: true } },
       { text: "learn.mirror_clef", example: { notes: [], piano: true, mirror: true } }
     ]),
-    clef("treble-r", "lesson.treble-r", "keys-1", T, span("A3", "C6"), span("A3", "C6"), ["readname", "readplay", "findnote", "staffhalf"], T_WIDE, [],
+    clef("treble-r", "lesson.treble-r", "play-t1", T, span("A3", "C6"), span("A3", "C6"), ["readname", "readplay", "findnote", "staffhalf"], T_WIDE, [],
       { review: true, practise: { questions: 0 }, check: { questions: 10 } }),
 
     clef("bass-1", "lesson.bass-1", "bass-2", B, ["F3"], ["F3"], ["findnote", "readplay"], B_RANGE, [
@@ -233,9 +233,69 @@
       { text: "learn.bass-7.2", example: { notes: ["B3", "C4", "D4", "E4"], labels: ["note.B", "note.C", "note.D", "note.E"], play: true, piano: true } },
       { text: "learn.mirror_clef", example: { notes: [], piano: true, mirror: true } }
     ]),
-    clef("bass-r", "lesson.bass-r", "keys-1", B, span("E2", "E4"), span("E2", "E4"), ["readname", "readplay", "findnote", "staffhalf"], B_WIDE, [],
+    clef("bass-r", "lesson.bass-r", "play-b1", B, span("E2", "E4"), span("E2", "E4"), ["readname", "readplay", "findnote", "staffhalf"], B_WIDE, [],
       { review: true, practise: { questions: 0 }, check: { questions: 10 } })
   );
+
+  // ---- Playing (in the learner's clef): tunes read from the staff and played on the piano, with one hand on five
+  // white keys from C (thumb on middle C, right hand, for treble; little finger on the C below, left hand, for
+  // bass), which the first five letter keys of the middle row play too. js/tune.js makes the tunes.
+  //   kind   "play"
+  //   tunes  what each tune of Try and Check is (taken in turn): {notes (the hand's five), groups, must, beats,
+  //          meter, bars, bpm, timed (played with the metronome; untimed, the game waits for each right key),
+  //          hold (long notes must be held)}
+  //   learn  pages as the clef lessons'; an example with a tune ({tune: {bars, pitches, meter, bpm}}) can be
+  //          shown note by note (Show me, untimed lessons) or played with its count-in (Listen)
+  //   practise / check  {tunes: how many}
+  function octave(names, o) { return names.map(function (n) { return n.replace(/\d$/, String(o)); }); }
+  function play(c, n, next, tunes, learn, more) {
+    var clefName = c === "t" ? T : B, o = c === "t" ? 4 : 3;
+    var lesson = { id: "play-" + c + n, name: "lesson.play-" + c + n, next: next, kind: "play", clef: clefName,
+      piano: true, range: c === "t" ? T_RANGE : B_RANGE, names: ["C", "D", "E", "F", "G", "A", "B"],
+      hand: octave(["C4", "D4", "E4", "F4", "G4"], o),
+      tunes: tunes.map(function (x) { return spec(x, { notes: octave(["C4", "D4", "E4", "F4", "G4"], o) }); }),
+      learn: learn.map(function (pg) {
+        var ex = pg.example, out = { text: pg.text.replace("{clef}", clefName) };
+        if (ex && ex.tune) out.example = { tune: spec(ex.tune, { pitches: octave(ex.tune.pitches, o) }), piano: true, play: ex.play };
+        else if (ex && ex.notes) out.example = { notes: octave(ex.notes, o), labels: ex.labels, play: true, piano: true };
+        return out;
+      }),
+      practise: { tunes: 1 }, check: { tunes: 3 } };
+    return more ? spec(lesson, more) : lesson;
+  }
+  var HAND = ["C4", "D4", "E4", "F4", "G4"], HAND_LABELS = ["note.C", "note.D", "note.E", "note.F", "note.G"];
+  var READ_TUNE = spec(FOUR, { groups: ["q"], bars: 2, bpm: 72, timed: false });
+  var TIME_TUNE = spec(READ_TUNE, { timed: true });
+  var LONG_TUNE = spec(TIME_TUNE, { groups: ["q", "h", "w"], must: ["h", "w"], hold: true });
+  // (A group listed more than once comes up more often: mostly notes, now and then a rest.)
+  var WHOLE_TUNE = spec(LONG_TUNE, { groups: ["q", "q", "q", "q", "q", "h", "h", "rq", "rh"], must: ["rq", "rh"], bars: 8 });
+  var REVIEW_TUNES = [READ_TUNE, TIME_TUNE, LONG_TUNE, spec(WHOLE_TUNE, { bars: 4 })];
+  ["t", "b"].forEach(function (c) {
+    var id = function (n) { return "play-" + c + n; };
+    LESSONS.push(
+      play(c, 1, id(2), [READ_TUNE], [
+        { text: "learn.play-1.hand_{clef}", example: { notes: HAND, labels: HAND_LABELS } },
+        { text: "learn.play-1.read", example: { play: true, tune: { bars: [["q", "q", "q", "q"], ["q", "q", "q", "q"]], meter: "4/4", bpm: 72,
+          pitches: ["C4", "D4", "E4", "F4", "G4", "E4", "D4", "C4"] } } }
+      ]),
+      play(c, 2, id(3), [TIME_TUNE], [
+        { text: "learn.play-2.1", example: { tune: { bars: [["q", "q", "q", "q"], ["q", "q", "q", "q"]], meter: "4/4", bpm: 72,
+          pitches: ["C4", "E4", "D4", "F4", "E4", "D4", "D4", "C4"] } } },
+        { text: "learn.play-2.2" }
+      ]),
+      play(c, 3, id(4), [LONG_TUNE], [
+        { text: "learn.play-3.1", example: { tune: { bars: [["h", "q", "q"], ["w"]], meter: "4/4", bpm: 72,
+          pitches: ["E4", "D4", "E4", "C4"] } } },
+        { text: "learn.holding" }
+      ]),
+      play(c, 4, id("r"), [WHOLE_TUNE], [
+        { text: "learn.play-4.1", example: { tune: { bars: [["q", "q", "q", "rq"], ["h", "rh"]], meter: "4/4", bpm: 72,
+          pitches: ["C4", "E4", "D4", "C4"] } } },
+        { text: "learn.play-4.2" }
+      ], { practise: { tunes: 1 }, check: { tunes: 2 } }),
+      play(c, "r", "keys-1", REVIEW_TUNES, [], { review: true, practise: { tunes: 0 }, check: { tunes: 4 } })
+    );
+  });
 
   // Every note on each clef's staff, bottom line to top line: findnote's other notes come from these.
   var STAFF = { treble: span("E4", "F5"), bass: span("G2", "A3") };

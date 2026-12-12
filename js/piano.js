@@ -15,7 +15,9 @@
    piano.keys(false): the computer keyboard doesn't play (a question answered by name: its letters choose the
    name); piano.keys(true) again after. While it plays, the keys are an application to screen readers
    (role="application"), so letters reach it in their browse mode too.
-   While shown, a tap on a key or a press of a computer key calls onNote with the MIDI note and plays it.
+   While shown, a tap on a key or a press of a computer key calls onNote(midi, time) and plays it; letting go
+   calls onRelease(midi, time) (time: the event's timeStamp, on performance.now()'s clock). With opts.hold()
+   true (a tune played in time), a key sounds for as long as it's held; otherwise each press is a short note.
    Each key has data-midi. light(midis, cls) marks keys: "lit" (●), "good" (✓), each a mark as well as a colour. */
 (function (root) {
   "use strict";
@@ -40,6 +42,7 @@
     board.className = "piano-keys";
     board.setAttribute("role", "group");
     board.setAttribute("aria-label", t("piano.label"));
+    board.tabIndex = -1;                  // the keyboard can be moved to it (Start, in a tune played in time)
     var hint = document.createElement("p");
     hint.className = "piano-hint";
     el.appendChild(top);
@@ -57,6 +60,8 @@
 
     // The keys from low to high: white keys two columns wide, each black key over the edge between two whites.
     function build() {
+      Object.keys(sounding).forEach(function (m) { sounding[m](); });
+      sounding = {};
       board.textContent = "";
       keys = {};
       var col = 1;
@@ -79,14 +84,17 @@
       board.style.gridTemplateColumns = "repeat(" + (col - 1) + ", 1fr)";
     }
 
+    // A key on the screen sounds from the finger (or mouse) going down until it lifts or slides off.
     function hook(k, m) {
       k.addEventListener("pointerdown", function (e) {
         e.preventDefault();
-        press(m);
-        setTimeout(function () { release(m); }, 180);
+        press(m, e.timeStamp);
+      });
+      ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
+        k.addEventListener(ev, function (e) { release(m, e.timeStamp); });
       });
       // A key on the screen chosen with Tab and Enter or Space plays too.
-      k.addEventListener("click", function (e) { if (e.detail === 0) { press(m); setTimeout(function () { release(m); }, 180); } });
+      k.addEventListener("click", function (e) { if (e.detail === 0) { press(m, e.timeStamp); setTimeout(function () { release(m); }, 180); } });
     }
 
     /** The letter that plays a note, or "" if the letters don't reach it. */
@@ -139,13 +147,21 @@
       return t("note." + steps[pc - 1]) + "♯" + octave;
     }
 
-    function press(m) {
+    var sounding = {};                    // notes held down that keep sounding: their stop functions
+    function press(m, time) {
       if (!piano.active || !keys[m]) return;
+      if (sounding[m]) sounding[m]();
       keys[m].classList.add("down");
-      root.FlameSound.note(m);
-      if (opts.onNote) opts.onNote(m);
+      if (opts.hold && opts.hold()) sounding[m] = root.FlameSound.hold(m);
+      else root.FlameSound.note(m);
+      if (opts.onNote) opts.onNote(m, time === undefined ? performance.now() : time);
     }
-    function release(m) { if (keys[m]) keys[m].classList.remove("down"); }
+    function release(m, time) {
+      if (!keys[m] || !keys[m].classList.contains("down")) return;
+      keys[m].classList.remove("down");
+      if (sounding[m]) { sounding[m](); delete sounding[m]; }
+      if (opts.onRelease) opts.onRelease(m, time === undefined ? performance.now() : time);
+    }
     function releaseAll() { Object.keys(keys).forEach(function (m) { release(Number(m)); }); }
 
     // Z and X: the letters an octave lower or higher, as long as they still reach a key shown.
@@ -181,10 +197,10 @@
       e.preventDefault();                 // keep ' and / from opening Firefox's Quick Find
       if (e.repeat || held[e.code] !== undefined) return;   // a held key plays once
       held[e.code] = m;
-      press(m);
+      press(m, e.timeStamp);
     });
     document.addEventListener("keyup", function (e) {
-      if (held[e.code] !== undefined) { release(held[e.code]); delete held[e.code]; }
+      if (held[e.code] !== undefined) { release(held[e.code], e.timeStamp); delete held[e.code]; }
     });
     root.addEventListener("blur", function () { held = {}; releaseAll(); });   // no key stuck down
 

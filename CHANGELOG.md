@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.5.0
+
+- **Playing**, two paths side by side (treble clef and bass clef), in English and French, each a card of its own on
+  the menu. Tunes are read from the staff and played on the piano with one hand on C to G (on a computer, the first
+  five letter keys of the middle row):
+  1. **Play what you see:** one note at a time, untimed; the game waits for each right key.
+  2. **Play in time:** each note on its beat, with the metronome.
+  3. **Longer notes:** half notes and whole notes, held.
+  4. **A whole tune:** eight bars, two to a line, with rests.
+  5. **Review.**
+  Tunes are made at random: they start on C, E, or G, move by steps and skips, and end on C. A tune in time is
+  judged note by note: the right key, on time, held long enough; a key on time but wrong is said as such.
+- **The piano holds a note as long as its key is held** while a tune plays, and tells the game when each key is let
+  go, so long notes can be judged.
+- The treble and bass clef reviews now name the Playing lessons as next.
+- Edugame Kit 0.6.2: the menu shows each Playing lesson's short name ("Play what you see"), since its card already
+  says which clef.
+
 ## 0.4.0
 
 - **The treble clef and the bass clef**, two paths side by side (DESIGN.md), in English and French: the clef and its

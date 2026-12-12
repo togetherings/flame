@@ -241,6 +241,66 @@ def play_by_keyboard(game, midi):
     game.page.keyboard.press(code)
 
 
+def playing(page, server_for, shots):
+    """Playing: the hand's five keys and a tune shown note by note (Show me) on the Learn pages; in Try, a tune read
+    at the learner's pace (a wrong key is marked and the right one lights, and the note counts as missed); then a
+    tune in time with a wrong key and a long note let go too soon, judged as such."""
+    game = open_lesson(page, server_for, "play-t1")
+    game.wait_for("!document.getElementById('learn').hidden")
+    assert game.js("!document.getElementById('show-me').hidden"), "Show me on the hand's page"
+    assert game.text("#piano .key[data-midi='60']") == "C", "the keys' names on a Learn page"
+    game.click("#learn-next")
+    assert "clef=treble" in game.js("document.getElementById('learn-music').getAttribute('data-abc')")
+    game.click("#show-me")
+    game.wait_for("document.querySelector('#learn-music .abcjs-note.now') !== null")
+    game.wait_for("document.querySelector('#piano .key.lit[data-midi=\"60\"]') !== null")
+    shot(page, shots, "play-learn")
+    game.click("#learn-next")                                       # Try: one tune read at your own pace
+    game.wait_for(ITEM_READY)
+    keys = json.loads(game.js("document.getElementById('music').getAttribute('data-play')"))
+    assert len(keys) == 8 and game.js("document.querySelectorAll('#music .abcjs-note.now').length") == 1
+    wrong = 62 if keys[0] != 62 else 64
+    game.click("#piano .key[data-midi='%d']" % wrong)
+    assert game.text("#hint") == "Not that key. Read the lit note again."
+    assert game.js("document.querySelector('#piano .key.lit[data-midi=\"%d\"]') !== null" % keys[0]), "the right key lit"
+    shot(page, shots, "play-wrong-key")
+    for midi in keys:
+        game.click("#piano .key[data-midi='%d']" % midi)
+    game.wait_for("document.getElementById('feedback').textContent !== ''")
+    assert game.text("#feedback") == "7 of 8 notes right the first time.", game.text("#feedback")
+    assert game.text("#marks").startswith("✗ ✓"), game.text("#marks")
+
+    # A tune in time: a note on the wrong key, and a long note let go after a beat
+    game = open_lesson(page, server_for, "play-b3")
+    game.wait_for("!document.getElementById('learn').hidden")
+    game.click("#learn-skip")
+    game.wait_for(ITEM_READY)
+    assert game.js("document.getElementById('tap').hidden"), "no Tap button: the piano plays"
+    game.click("#tap-start")
+    game.wait_for("document.getElementById('work').hasAttribute('data-notes')")
+    notes = json.loads(game.js("document.getElementById('work').getAttribute('data-notes')"))
+    long_note = next(i for i, n in enumerate(notes) if n[1] - n[0] > 1200)
+    wrong_note = 0 if long_note else 1
+    game.js("""(() => {
+      var w = document.getElementById('work'), base = Number(w.getAttribute('data-base'));
+      var notes = JSON.parse(w.getAttribute('data-notes'));
+      function code(midi) { return Object.keys(FlameMusic.KEYS).filter(c => FlameMusic.KEYS[c] === midi - base)[0]; }
+      function at(time, fn) { setTimeout(fn, Math.max(0, time - performance.now())); }
+      function key(type, c) { document.dispatchEvent(new KeyboardEvent(type, { code: c, bubbles: true })); }
+      notes.forEach(function (n, i) {
+        var c = code(i === %d ? (n[2] === 52 ? 50 : 52) : n[2]);     // one note: D3 or E3, whichever it isn't
+        var up = i === %d ? n[0] + (n[1] - n[0]) / 4 : n[1] - 60;       // the long note: let go after a beat
+        at(n[0], function () { key('keydown', c); });
+        at(up, function () { key('keyup', c); });
+      });
+    })()""" % (wrong_note, long_note))
+    game.wait_for(AFTER, timeout=40)
+    said = game.text("#feedback")
+    total = len(notes)
+    assert said == "%d of %d notes right and on time. 1 on the wrong key. 1 note let go too soon." % (total - 2, total), said
+    shot(page, shots, "play-in-time")
+
+
 def clef_letters(page, server_for, shots):
     """The treble clef's ledger lines: a wider piano, and X moves the letter keys up an octave to reach C6. Learn
     pages show the note names on the keys; the computer's letters show once a key has been pressed (until then, a
@@ -331,11 +391,16 @@ def check_menu(page, shots):
         page.goto("http://127.0.0.1:%d/en/" % server.server_port)
         page.wait_for_selector(".eg-menu-card h2")
         cards = page.eval_on_selector_all(".eg-menu-card h2", "hs => hs.map(h => h.textContent)")
-        assert cards[:4] == ["Rhythm", "The staff and the keyboard", "Treble clef", "Bass clef"], cards
+        assert cards == ["Rhythm", "The staff and the keyboard", "Treble clef", "Bass clef", "Playing: treble clef",
+                         "Playing: bass clef"], cards
         numbers = page.eval_on_selector_all(".eg-menu-card:nth-child(2) .eg-menu-mark", "ms => ms.map(m => m.textContent)")
         assert numbers[0] == "1" and numbers[-1] == "★", numbers
         wide = page.eval_on_selector_all("li[data-review]", "ls => ls.map(l => l.className === 'wide')")
-        assert wide == [True, True, True, True], "every review takes the whole row: %s" % wide
+        assert wide == [True] * 6, "every review takes the whole row: %s" % wide
+        # A Playing lesson's short name on the menu: its card already says which clef
+        names = page.eval_on_selector_all(".eg-menu-card:nth-child(5) .eg-menu-item .eg-menu-name",
+                                          "ts => ts.map(t => t.firstChild.textContent)")     # (without "Next")
+        assert names[:2] == ["Play what you see", "Play in time"], names
         # The staff unit has 7 lessons: lesson 7 keeps its row, with the space beside it empty, and the review
         # goes on the next row.
         staff = page.locator(".eg-menu-card").nth(1)
@@ -452,6 +517,9 @@ def main():
                                                        ["staff-2", "staff-3", "staff-4", "staff-5", "staff-6", "staff-7", "staff-r"])),
                 ("clef-checks", lambda: check_lessons(page, server_for, shots,
                                                       ["treble-%s" % i for i in "1234567r"] + ["bass-%s" % i for i in "1234567r"])),
+                ("play-checks", lambda: check_lessons(page, server_for, shots,
+                                                      ["play-t%s" % i for i in "1234r"] + ["play-b%s" % i for i in "1234r"])),
+                ("playing", lambda: playing(page, server_for, shots)),
                 ("clef-letters", lambda: clef_letters(page, server_for, shots)),
                 ("name-keys", lambda: name_keys(page, server_for, shots)),
                 ("menu", lambda: check_menu(page, shots)),

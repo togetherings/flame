@@ -11,8 +11,9 @@
   `vendor/abcjs/`), written pitch is step/alter/octave in scientific pitch notation, played pitch is a MIDI note
   number, computer keys are KeyboardEvent `code` values.
 - `js/lessons.js` has the lessons (Learn pages, what rhythms and questions they use); `js/rhythm.js` makes, writes
-  (ABC) and judges rhythms; `js/staffq.js` makes the staff and keyboard lessons' questions; `js/music.js` the music
-  basics; all four run in Node (`tests/unit.js`). `js/sound.js` is sound and timing, `js/piano.js` the piano (keys
+  (ABC) and judges rhythms; `js/staffq.js` makes the staff and keyboard lessons' questions; `js/tune.js` makes, writes
+  (ABC with a clef) and judges the Playing lessons' tunes; `js/music.js` the music basics; all five run in Node
+  (`tests/unit.js`). `js/sound.js` is sound and timing, `js/piano.js` the piano (keys
   carry data-midi; lit keys get a mark as well as a colour; the computer's letters show on them only once the
   learner has pressed a key on the computer keyboard, or as Options say; note names only on Learn pages), `game.js` Learn, Try and Check for both kinds of
   lesson ("notes" lessons, with or without a clef, and rhythm ones). `menu.html` and `menu/` are the website's menu
