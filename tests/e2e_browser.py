@@ -225,8 +225,12 @@ def show_me(page, server_for, shots):
     """Show me lights the keys, and the staff's notes in turn."""
     game = open_lesson(page, server_for, "staff-7")
     game.wait_for("!document.getElementById('learn').hidden")
+    game.js("""(() => { window.heard = []; var note = FlameSound.note;
+      FlameSound.note = function (m) { heard.push([m, performance.now()]); return note.apply(this, arguments); }; })()""")
     game.click("#show-me")
-    assert game.wait_for("document.querySelectorAll('#piano .key.lit').length === 2", 5), "two keys lit together"
+    assert game.wait_for("document.querySelectorAll('#piano .key.lit').length === 2", 5), "two keys lit, to compare"
+    heard = game.js("heard")
+    assert len(heard) == 2 and heard[1][1] - heard[0][1] > 400, "a half step's two notes one after another: %s" % heard
     for _ in range(3):
         game.click("#learn-next")
     game.click("#show-me")
@@ -299,6 +303,23 @@ def playing(page, server_for, shots):
     total = len(notes)
     assert said == "%d of %d notes right and on time. 1 on the wrong key. 1 note let go too soon." % (total - 2, total), said
     shot(page, shots, "play-in-time")
+
+
+def steady(page, server_for):
+    """In a lesson with ledger lines, every question's staff has room for the lesson's highest and lowest notes, and
+    the answers go below the piano: the piano stays put from question to question, buttons or not."""
+    for lesson in ("treble-7", "bass-7"):
+        game = open_lesson(page, server_for, lesson)
+        game.wait_for("!document.getElementById('learn').hidden")
+        game.click("#learn-skip")
+        tops, notes = set(), set()
+        for _ in range(6):
+            game.wait_for(ITEM_READY)
+            tops.add(round(game.js("document.getElementById('piano').getBoundingClientRect().top"
+                                   " - document.getElementById('work').getBoundingClientRect().top")))   # (not scrolling)
+            notes.add(game.js("document.getElementById('music').getAttribute('data-abc')"))
+            kolibri_play.do_item(game)
+        assert len(notes) > 2 and len(tops) == 1, (lesson, tops)
 
 
 def clef_letters(page, server_for, shots):
@@ -514,13 +535,14 @@ def main():
                 ("wrong-key", lambda: wrong_key(page, server_for, shots)),
                 ("show-me", lambda: show_me(page, server_for, shots)),
                 ("staff-checks", lambda: check_lessons(page, server_for, shots,
-                                                       ["staff-2", "staff-3", "staff-4", "staff-5", "staff-6", "staff-7", "staff-r"])),
+                                                       ["staff-2", "staff-3", "staff-4", "staff-5", "staff-6", "staff-7", "staff-8", "staff-r"])),
                 ("clef-checks", lambda: check_lessons(page, server_for, shots,
                                                       ["treble-%s" % i for i in "1234567r"] + ["bass-%s" % i for i in "1234567r"])),
                 ("play-checks", lambda: check_lessons(page, server_for, shots,
                                                       ["play-t%s" % i for i in "1234r"] + ["play-b%s" % i for i in "1234r"])),
                 ("playing", lambda: playing(page, server_for, shots)),
                 ("clef-letters", lambda: clef_letters(page, server_for, shots)),
+                ("steady", lambda: steady(page, server_for)),
                 ("name-keys", lambda: name_keys(page, server_for, shots)),
                 ("menu", lambda: check_menu(page, shots)),
                 ("play-steps", lambda: testing.play_steps(page, server_for("rhythm-2"), ROOT, shots=shots)),

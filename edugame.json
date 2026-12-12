@@ -2,7 +2,7 @@
   "format": 1,
   "type": "scored",
   "id": "org.togetherings.flame",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "languages": [
     "en",
     "fr"
@@ -57,6 +57,7 @@
         "staff-5": "lesson.staff-5",
         "staff-6": "lesson.staff-6",
         "staff-7": "lesson.staff-7",
+        "staff-8": "lesson.staff-8",
         "staff-r": "lesson.staff-r",
         "treble-1": "lesson.treble-1",
         "treble-2": "lesson.treble-2",
@@ -269,6 +270,17 @@
       "description": "lesson.staff-7.about",
       "config": {
         "lesson": "staff-7",
+        "menu": {
+          "group": "staff"
+        }
+      }
+    },
+    {
+      "id": "staff-8",
+      "title": "lesson.staff-8",
+      "description": "lesson.staff-8.about",
+      "config": {
+        "lesson": "staff-8",
         "menu": {
           "group": "staff"
         }

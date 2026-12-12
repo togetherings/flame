@@ -126,16 +126,26 @@
   }
 
   // ---- Drawing: ABC notation, drawn by abcjs
-  function draw(el, abc, label, width) {
+  function draw(el, abc, label, width, room) {
     el.textContent = "";
     var holder = document.createElement("div");
     el.appendChild(holder);
     // Laid out narrow and then scaled up to fill the box, so notes are big; busy rhythms get more room.
     var count = (abc.split("\n").slice(-2)[0].match(/[Bz]/g) || []).length;
-    window.ABCJS.renderAbc(holder, abc, {
-      add_classes: true, staffwidth: width || Math.max(230, 30 * count), scale: 1, paddingtop: 6, paddingbottom: 6, paddingleft: 0,
-      paddingright: 0, responsive: "resize", selectTypes: false
-    });
+    function render(top, bottom) {
+      holder.textContent = "";
+      window.ABCJS.renderAbc(holder, abc, {
+        add_classes: true, staffwidth: width || Math.max(230, 30 * count), scale: 1, paddingtop: top, paddingbottom: bottom,
+        paddingleft: 0, paddingright: 0, responsive: "resize", selectTypes: false
+      });
+    }
+    render(6, 6);
+    // room: the space above and below the staff that the lesson's highest and lowest notes need. Given it, the
+    // staff gets that much, so it stays the same height wherever its notes are.
+    var now = room && el.getClientRects().length ? staffBox(holder) : null;
+    if (now && (now.above < room.above - 0.5 || now.below < room.below - 0.5)) {
+      render(6 + Math.max(0, room.above - now.above), 6 + Math.max(0, room.below - now.below));
+    }
     el.setAttribute("role", "img");
     el.setAttribute("aria-label", label);
     el.setAttribute("data-abc", abc);
@@ -152,15 +162,42 @@
       label || t(positions.length === 1 ? "music.staff_one" : positions.length ? "music.staff_notes" : "music.staff"),
       130 + 30 * positions.length);       // narrow, so it scales up: notes on a staff need to be big to read
   }
-  /** A staff with a clef and named notes ("G4"), labels above them as in drawStaff. */
-  function drawClef(el, clefName, notes, labels, label) {
+  /** A staff with a clef and named notes ("G4"), labels above them as in drawStaff. In a clef lesson the staff
+      always has room for the lesson's highest and lowest notes, so it doesn't jump as ledger lines come and go;
+      width: the same for every question (they have one to three notes), so they're all drawn the same size. */
+  function drawClef(el, clefName, notes, labels, label, width) {
     var body = notes.map(function (n, i) {
       var l = labels && labels[i] ? labels[i] : null;
       var text = l === null ? "" : '"^' + (String(l).indexOf(".") > 0 ? t(l) : l).replace(/"/g, "") + '"';
       return text + M.abc(n);
     });
     draw(el, "X:1\nM:none\nL:1/1\n%%stretchlast 1\nK:C clef=" + clefName + "\nx " + (body.join(" ") || "x") + " x\n",
-      label || t(clefName === "bass" ? "music.bass" : "music.treble"), 150 + 30 * notes.length);
+      label || t(clefName === "bass" ? "music.bass" : "music.treble"), width || 150 + 30 * notes.length, roomFor(clefName));
+  }
+  /** Where the staff sits in a drawing: the room above its top line and below its bottom line, in the drawing's
+      own units (abcjs's, as its paddings are). */
+  function staffBox(holder) {
+    var svg = holder.querySelector("svg"), staff = svg && svg.querySelector(".abcjs-staff");
+    if (!staff) return null;
+    var r = staff.getBBox();
+    return { above: r.y, below: svg.viewBox.baseVal.height - r.y - r.height };
+  }
+  /** The room a clef lesson's lowest and highest notes need: drawn once, out of sight, and kept. */
+  var rooms = {};
+  function roomFor(clefName) {
+    if (!lesson || !lesson.notes || !lesson.notes.length || lesson.clef !== clefName) return null;
+    var key = lesson.id;
+    if (rooms[key] !== undefined) return rooms[key];
+    var sorted = lesson.notes.slice().sort(function (a, b) { return M.diatonic(M.parse(a)) - M.diatonic(M.parse(b)); });
+    var probe = document.createElement("div");
+    probe.style.cssText = "position: absolute; left: -9999px; top: 0; width: 400px;";
+    document.body.appendChild(probe);
+    window.ABCJS.renderAbc(probe, "X:1\nM:none\nL:1/1\nK:C clef=" + clefName + "\nx " + M.abc(sorted[0]) + " " +
+      M.abc(sorted[sorted.length - 1]) + " x\n", { add_classes: true, staffwidth: 240, scale: 1, paddingtop: 6,
+      paddingbottom: 6, paddingleft: 0, paddingright: 0, responsive: "resize" });
+    rooms[key] = staffBox(probe);
+    document.body.removeChild(probe);
+    return rooms[key];
   }
   /** The note a white key plays, by name ("G4"), or null for a black key. */
   function whiteName(midi) {
@@ -240,17 +277,27 @@
     else if (ex.play && ex.notes) ex.notes.forEach(function (n, i) { steps.push({ note: i, keys: [M.midi(n)] }); });
     else if (ex.play) ex.staff.forEach(function (p, i) { steps.push({ note: i, keys: [Q.midiAt(p)] }); });
     else ex.show.forEach(function (keys) { steps.push({ keys: keys }); });
-    steps.forEach(function (step, k) {
+    // Each note sounds on its own, one after another, never together (that would be a chord): a step with several
+    // keys (a half step, a sharp and its white key) plays them in turn, each lit as it sounds and left lit, so the
+    // keys can still be compared.
+    var at = 0;
+    steps.forEach(function (step) {
       showing.push(setTimeout(function () {
         Array.prototype.forEach.call(noteEls($("learn-music")), function (el, i) { el.classList.toggle("now", i === step.note); });
-        piano.light(step.keys);
-        step.keys.forEach(function (m) { piano.flash(m, 0.6); });
-      }, k * 900));
+        piano.light([]);
+      }, at));
+      step.keys.forEach(function (m, j) {
+        showing.push(setTimeout(function () {
+          piano.light(step.keys.slice(0, j + 1));
+          piano.flash(m, 0.5);
+        }, at + j * 550));
+      });
+      at += Math.max(1, step.keys.length) * 550 + 350;
     });
     showing.push(setTimeout(function () {
       Array.prototype.forEach.call(noteEls($("learn-music")), function (el) { el.classList.remove("now"); });
       piano.light([]);
-    }, steps.length * 900 + 300));
+    }, at + 300));
   });
   function stopShowing() {
     showing.forEach(clearTimeout);
@@ -460,9 +507,12 @@
       case "findname": return t("q.findname", { name: t("note." + q.say) });
       case "playhalf": return t("q.playhalf." + q.say);
       case "findnote": return t("q.findnote", { name: t("note." + q.say) });
+      case "playacc": return t("q.playacc", { name: signedName(q.say) });
       default: return t("q." + q.kind);
     }
   }
+  /** A note's name with its sign, from js/staffq.js's ids: "F#" is F♯ (fa♯ in French), "Bb" B♭, "F=" F♮. */
+  function signedName(id) { return t("note." + id.charAt(0)) + { "#": "♯", "b": "♭", "=": "♮" }[id.charAt(1)]; }
   function hintFor(q) {
     if (q.kind === "readplay" || q.kind === "readname" || q.kind === "findnote") return t("hint.read_" + q.clef);
     return t("hint." + q.kind);
@@ -470,6 +520,7 @@
   function optionText(q, o) {
     if (q.kind === "whichgroup") return t(o === 2 ? "a.two" : "a.three");
     if (q.kind === "namekey" || q.kind === "readname") return t("note." + o);
+    if (q.kind === "nameblack") return signedName(o);
     if (q.kind === "findnote") return t(["a.first", "a.second", "a.third"][o - 1]);
     if (typeof o === "number") return String(o);
     return t("a." + o);
@@ -478,7 +529,7 @@
     var q = item;
     q.played = [];
     $("question").textContent = questionText(q);
-    if (q.clef) drawClef($("music"), q.clef, q.notes);
+    if (q.clef) drawClef($("music"), q.clef, q.notes, null, null, 240);
     else if (q.positions) drawStaff($("music"), q.positions);
     else { $("music").textContent = ""; $("music").removeAttribute("data-abc"); }
     piano.clearAll();
