@@ -1,22 +1,5 @@
 # Changelog
 
-## 0.6.0
-
-- **Sharps, flats, and naturals** (`staff-8`), the last lesson of the staff and the keyboard: ♯ raises a note a half
-  step, ♭ lowers it, so each black key has two names (F♯ is G♭), and ♮ is the plain note. Questions: play F♯, B♭, or
-  F♮ (and so on, in any octave), and choose a lit black key's name. "Which path is yours?" moves to the end of it,
-  and the review asks about it too (twelve questions).
-- **The first clef lessons teach two notes each:** the treble clef, G, and middle C, then D and E; the bass clef, F,
-  and middle C, then B and A. Lessons 1 to 4 now bring 2, 2, 2, and 3 new notes, so the first questions have
-  something to tell apart.
-- **The piano stays put from question to question** in a clef lesson: every staff has room for the lesson's highest
-  and lowest notes (ledger lines or not), every question's staff is drawn the same size, and the answer buttons sit
-  below the piano.
-- **Show me plays the notes of a step one after another**, never together: a half step, or a sharp and its white
-  key, sounds as two notes, each key lit as it sounds.
-- The plan: the unit after Playing is now **Keys** (sharps and flats on the staff, then key signatures and the
-  circle of fifths), since sharps, flats, and naturals come earlier.
-
 ## 0.5.0
 
 - **Playing**, two paths side by side (treble clef and bass clef), in English and French, each a card of its own on
@@ -34,6 +17,20 @@
 - The treble and bass clef reviews now name the Playing lessons as next.
 - Edugame Kit 0.6.2: the menu shows each Playing lesson's short name ("Play what you see"), since its card already
   says which clef.
+- **Sharps, flats, and naturals** (`staff-8`), the last lesson of the staff and the keyboard: ♯ raises a note a half
+  step, ♭ lowers it, so each black key has two names (F♯ is G♭), and ♮ is the plain note. Questions: play F♯, B♭, or
+  F♮ (and so on, in any octave), and choose a lit black key's name. "Which path is yours?" moves to the end of it,
+  and the review asks about it too (twelve questions).
+- **Clef lessons 1 to 4 bring two new notes each,** and never a note again as if it were new: the treble clef, G, and
+  middle C; D and E; F and A; B and C. In bass: the bass clef, F, and middle C; B and A; G and E; D and C. So the
+  very first questions have something to tell apart.
+- **The piano stays put from question to question** in a clef lesson: every staff has room for the lesson's highest
+  and lowest notes (ledger lines or not), every question's staff is drawn the same size, and the answer buttons sit
+  below the piano.
+- **Show me plays the notes of a step one after another**, never together: a half step, or a sharp and its white
+  key, sounds as two notes, each key lit as it sounds.
+- The plan: the unit after Playing is now **Keys** (sharps and flats on the staff, then key signatures and the
+  circle of fifths), since sharps, flats, and naturals come earlier.
 
 ## 0.4.0
 

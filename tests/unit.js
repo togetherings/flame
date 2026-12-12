@@ -363,13 +363,14 @@ test("every clef lesson's questions, made 30 times for each note it asks about, 
   });
 });
 
-test("the clef lessons' new notes: 2, 2, 2 (one the clef's own, from lesson 1, again), and 3; never just one note", function () {
+test("the clef lessons 1 to 4 bring two new notes each, and never a note again as if it were new", function () {
   ["treble", "bass"].forEach(function (c) {
     var known = [];
     [1, 2, 3, 4].forEach(function (n, i) {
       var lesson = L.find(c + "-" + n), asks = lesson.asks.filter(function (a, k) { return lesson.asks.indexOf(a) === k; });
       var fresh = asks.filter(function (a) { return known.indexOf(a) < 0; });
-      assert.strictEqual(fresh.length, [2, 2, 1, 3][i], lesson.id + " " + fresh);     // (lesson 3: F, with G again)
+      assert.strictEqual(fresh.length, 2, lesson.id + " " + fresh);
+      assert.strictEqual(fresh.length, asks.length, lesson.id + " asks about a note an earlier lesson taught: " + asks);
       assert.ok(lesson.notes.length >= 2, lesson.id);
       known = known.concat(fresh);
     });

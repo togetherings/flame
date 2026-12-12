@@ -178,22 +178,22 @@
   var B_RANGE = { low: 48, high: 65, base: 48 }, B_WIDE = { low: 40, high: 64, base: 48 };
   var T = "treble", B = "bass", READ = ["readname", "readplay"], READ_HALF = ["readname", "readplay", "staffhalf"];
   LESSONS.push(
-    // New notes in lessons 1 to 4: 2, 2, 2 and 3 (G and middle C; D and E; F and G; A, B and C)
+    // New notes in lessons 1 to 4: two each (G and middle C; D and E; F and A; B and C)
     clef("treble-1", "lesson.treble-1", "treble-2", T, ["C4", "G4"], ["G4", "C4"], ["findnote", "readplay", "readname"], T_RANGE, [
       { text: "learn.treble-1.1", example: { notes: ["G4"], play: true, piano: true } },
       { text: "learn.treble-1.2", example: { notes: ["E4", "G4", "B4"], labels: ["", "note.G", ""], play: true, piano: true } },
       { text: "learn.treble-2.1", example: { notes: ["C4", "G4"], labels: ["note.C", "note.G"], play: true, piano: true } },
       { text: "learn.mirror_clef", example: { notes: [], piano: true, mirror: true } }
     ]),
-    clef("treble-2", "lesson.treble-2", "treble-3", T, span("C4", "E4").concat(["G4"]), ["D4", "E4", "D4", "C4"], READ, T_RANGE, [
+    clef("treble-2", "lesson.treble-2", "treble-3", T, span("C4", "E4").concat(["G4"]), ["D4", "E4"], READ, T_RANGE, [
       { text: "learn.treble-2.2", example: { notes: ["C4", "D4", "E4"], labels: ["note.C", "note.D", "note.E"], play: true, piano: true } }
     ]),
-    clef("treble-3", "lesson.treble-3", "treble-4", T, span("C4", "G4"), ["F4", "G4", "F4", "E4"], READ_HALF, T_RANGE, [
+    clef("treble-3", "lesson.treble-3", "treble-4", T, span("C4", "A4"), ["F4", "A4"], READ_HALF, T_RANGE, [
       { text: "learn.treble-3.1", example: { notes: ["E4", "F4"], labels: ["note.E", "note.F"], play: true, piano: true } },
-      { text: "learn.treble-3.2", example: { notes: span("C4", "G4"), play: true, piano: true } }
+      { text: "learn.treble-3.2", example: { notes: ["F4", "G4", "A4"], labels: ["note.F", "note.G", "note.A"], play: true, piano: true } }
     ]),
-    clef("treble-4", "lesson.treble-4", "treble-5", T, span("C4", "C5"), ["A4", "B4", "C5"], READ_HALF, T_RANGE, [
-      { text: "learn.treble-4.1", example: { notes: ["G4", "A4", "B4", "C5"], labels: ["note.G", "note.A", "note.B", "note.C"], play: true, piano: true } },
+    clef("treble-4", "lesson.treble-4", "treble-5", T, span("C4", "C5"), ["B4", "C5"], READ_HALF, T_RANGE, [
+      { text: "learn.treble-4.1", example: { notes: ["A4", "B4", "C5"], labels: ["note.A", "note.B", "note.C"], play: true, piano: true } },
       { text: "learn.treble-4.2", example: { notes: ["B4", "C5"], labels: ["note.B", "note.C"], play: true, piano: true } }
     ]),
     clef("treble-5", "lesson.treble-5", "treble-6", T, span("C4", "C5"), span("C4", "C5"), ["readplay", "staffhalf", "readname"], T_RANGE, [
@@ -212,22 +212,22 @@
     clef("treble-r", "lesson.treble-r", "play-t1", T, span("A3", "C6"), span("A3", "C6"), ["readname", "readplay", "findnote", "staffhalf"], T_WIDE, [],
       { review: true, practise: { questions: 0 }, check: { questions: 10 } }),
 
-    // New notes in lessons 1 to 4: 2, 2, 2 and 3 (F and middle C; B and A; G and F; E, D and C)
+    // New notes in lessons 1 to 4: two each (F and middle C; B and A; G and E; D and C)
     clef("bass-1", "lesson.bass-1", "bass-2", B, ["F3", "C4"], ["F3", "C4"], ["findnote", "readplay", "readname"], B_RANGE, [
       { text: "learn.bass-1.1", example: { notes: ["F3"], play: true, piano: true } },
       { text: "learn.bass-1.2", example: { notes: ["D3", "F3", "A3"], labels: ["", "note.F", ""], play: true, piano: true } },
       { text: "learn.bass-2.1", example: { notes: ["F3", "C4"], labels: ["note.F", "note.C"], play: true, piano: true } },
       { text: "learn.mirror_clef", example: { notes: [], piano: true, mirror: true } }
     ]),
-    clef("bass-2", "lesson.bass-2", "bass-3", B, ["A3", "B3", "C4", "F3"], ["B3", "A3", "B3", "C4"], READ, B_RANGE, [
+    clef("bass-2", "lesson.bass-2", "bass-3", B, ["A3", "B3", "C4", "F3"], ["B3", "A3"], READ, B_RANGE, [
       { text: "learn.bass-2.2", example: { notes: ["C4", "B3", "A3"], labels: ["note.C", "note.B", "note.A"], play: true, piano: true } }
     ]),
-    clef("bass-3", "lesson.bass-3", "bass-4", B, span("F3", "C4"), ["G3", "F3", "G3", "B3"], READ_HALF, B_RANGE, [
-      { text: "learn.bass-3.1", example: { notes: ["A3", "G3", "F3"], labels: ["note.A", "note.G", "note.F"], play: true, piano: true } },
-      { text: "learn.bass-3.2", example: { notes: span("F3", "C4"), play: true, piano: true } }
+    clef("bass-3", "lesson.bass-3", "bass-4", B, span("E3", "C4"), ["G3", "E3"], READ_HALF, B_RANGE, [
+      { text: "learn.bass-3.1", example: { notes: ["A3", "G3"], labels: ["note.A", "note.G"], play: true, piano: true } },
+      { text: "learn.bass-3.2", example: { notes: ["G3", "F3", "E3"], labels: ["note.G", "note.F", "note.E"], play: true, piano: true } }
     ]),
-    clef("bass-4", "lesson.bass-4", "bass-5", B, span("C3", "C4"), ["E3", "D3", "C3"], READ_HALF, B_RANGE, [
-      { text: "learn.bass-4.1", example: { notes: ["F3", "E3", "D3", "C3"], labels: ["note.F", "note.E", "note.D", "note.C"], play: true, piano: true } },
+    clef("bass-4", "lesson.bass-4", "bass-5", B, span("C3", "C4"), ["D3", "C3"], READ_HALF, B_RANGE, [
+      { text: "learn.bass-4.1", example: { notes: ["E3", "D3", "C3"], labels: ["note.E", "note.D", "note.C"], play: true, piano: true } },
       { text: "learn.bass-4.2", example: { notes: span("C3", "C4").reverse(), play: true, piano: true } }
     ]),
     clef("bass-5", "lesson.bass-5", "bass-6", B, span("C3", "C4"), span("C3", "C4"), ["readplay", "staffhalf", "readname"], B_RANGE, [

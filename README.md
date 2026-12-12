@@ -41,8 +41,8 @@ it; 80% in the check passes. On the website, a menu lists them.
 voices, and others): two paths side by side, lesson for lesson. Not sure? Start with the treble clef.
 1. **The treble clef, G, and middle C** / **The bass clef, F, and middle C.**
 2. **D and E** / **B and A.**
-3. **F and G** / **G and F.**
-4. **A, B, and C** / **E, D, and C.**
+3. **F and A** / **G and E.**
+4. **B and C** / **D and C.**
 5. **The C major scale.**
 6. **The top of the staff** / **The bottom of the staff.**
 7. **Ledger lines.**

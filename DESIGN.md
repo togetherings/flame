@@ -266,8 +266,8 @@ questions to practise, six in the check, ten in a review), with a clef on the st
 |---|---|---|---|---|
 | `treble-1` | The treble clef, G, and middle C | `bass-1` | The bass clef, F, and middle C | The clef marks one line: treble curls round G above middle C; bass's two dots sit either side of F below middle C. Then middle C on its own short line: two notes, so the very first questions have something to tell apart |
 | `treble-2` | D and E | `bass-2` | B and A | Step away from middle C. Treble steps up, two whole steps. Bass steps down, and B is only a **half step** below C: the staff looks the same, the piano shows the difference |
-| `treble-3` | F and G | `bass-3` | G and F | Treble: E to F is a **half step**, the first on the way up. Bass: two whole steps down, to G and then F, the clef's own line |
-| `treble-4` | A, B, and C | `bass-4` | E, D, and C | An octave: middle C to the C above it (treble, passing the half step B–C), or middle C to the C below it (bass, passing the half step F–E) |
+| `treble-3` | F and A | `bass-3` | G and E | Treble: E to F is a **half step**, the first on the way up; then A, a skip past G (the clef's line, known from lesson 1). Bass: G a whole step below A; then E, a skip past F (the clef's line), and F to E is the **half step** on the way down |
+| `treble-4` | B and C | `bass-4` | D and C | An octave: middle C to the C above it (treble, passing the half step B–C), or middle C to the C below it (bass) |
 | `treble-5` | The C major scale | `bass-5` | The C major scale | You've just read and played C to C. Its pattern is whole, whole, half, whole, whole, whole, half, which is what makes it sound major. All white keys, so no sharps or flats |
 | `treble-6` | The top of the staff | `bass-6` | The bottom of the staff | The rest of the staff: D, E, F (treble), or B, A, G (bass) |
 | `treble-7` | Ledger lines | `bass-7` | Ledger lines | Notes above and below the staff |
